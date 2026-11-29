@@ -308,6 +308,7 @@ h1, h2, h3, .font-display {
   grid-template-columns: 1.15fr 0.85fr;
   gap: 20px;
   margin-bottom: 22px;
+  align-items: start;
 }
 
 @media (max-width: 900px) {
@@ -342,7 +343,9 @@ h1, h2, h3, .font-display {
 
 textarea.grievance-input {
   width: 100%;
-  min-height: 96px;
+  height: 108px;
+  min-height: 108px;
+  max-height: 108px;
   padding: 14px;
   border-radius: 14px;
   border: 1px solid var(--card-border);
@@ -350,9 +353,10 @@ textarea.grievance-input {
   color: var(--text);
   font-family: inherit;
   font-size: 14px;
-  resize: vertical;
+  resize: none;
   outline: none;
   margin-bottom: 12px;
+  overflow-y: auto;
 }
 
 textarea.grievance-input:focus {
@@ -380,6 +384,18 @@ textarea.grievance-input:focus {
 .sample-chip:hover {
   border-color: var(--accent);
   color: #fff;
+}
+
+.topbar,
+.hero,
+.kpi-card,
+.panel,
+.district-card,
+.cluster-card,
+.detail-box,
+.result-box {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .result-box {
