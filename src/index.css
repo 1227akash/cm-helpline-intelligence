@@ -1,37 +1,37 @@
 :root {
-  --bg: #070b14;
-  --bg-accent-1: rgba(56, 189, 248, 0.12);
-  --bg-accent-2: rgba(251, 146, 60, 0.08);
-  --card: rgba(15, 23, 42, 0.72);
-  --card-inner: rgba(10, 15, 29, 0.78);
-  --card-border: rgba(148, 163, 184, 0.18);
-  --text: #f3f6fc;
-  --muted: #94a3b8;
+  --bg: #000000;
+  --bg-accent-1: rgba(255, 255, 255, 0.03);
+  --bg-accent-2: rgba(255, 255, 255, 0.02);
+  --card: #0a0a0a;
+  --card-inner: #121212;
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text: #fafafa;
+  --muted: #a1a1aa;
   --accent: #38bdf8;
   --ember: #fb923c;
-  --input-bg: rgba(5, 9, 18, 0.75);
-  --chip-bg: rgba(15, 23, 42, 0.75);
-  --chip-text: #cbd5e1;
+  --input-bg: #050505;
+  --chip-bg: #141414;
+  --chip-text: #e4e4e7;
   --glass-text: #ffffff;
   --glass-border: rgba(255, 255, 255, 0.24);
 }
 
 [data-theme="light"] {
-  --bg: #f8fafc;
-  --bg-accent-1: rgba(56, 189, 248, 0.08);
-  --bg-accent-2: rgba(251, 146, 60, 0.05);
+  --bg: #f5f5f4;
+  --bg-accent-1: rgba(0, 0, 0, 0.02);
+  --bg-accent-2: rgba(0, 0, 0, 0.015);
   --card: #ffffff;
-  --card-inner: #f8fafc;
-  --card-border: rgba(15, 23, 42, 0.1);
-  --text: #0f172a;
-  --muted: #475569;
+  --card-inner: #fafaf9;
+  --card-border: rgba(0, 0, 0, 0.09);
+  --text: #18181b;
+  --muted: #52525b;
   --accent: #0284c7;
   --ember: #ea580c;
   --input-bg: #ffffff;
-  --chip-bg: #f1f5f9;
-  --chip-text: #1e293b;
-  --glass-text: #0f172a;
-  --glass-border: rgba(15, 23, 42, 0.16);
+  --chip-bg: #f4f4f5;
+  --chip-text: #27272a;
+  --glass-text: #18181b;
+  --glass-border: rgba(0, 0, 0, 0.16);
 }
 
 * {
