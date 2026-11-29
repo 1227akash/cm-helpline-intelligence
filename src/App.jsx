@@ -278,17 +278,22 @@ export default function App() {
   }
 
   const exportCSV = () => {
+    const safeCell = (val) => {
+      const s = String(val ?? '')
+      const neutralized = /^[=+\-@]/.test(s) ? `'${s}` : s
+      return `"${neutralized.replace(/"/g, '""')}"`
+    }
     const headers = ['ID', 'District', 'Ward', 'Department', 'Severity', 'Repeats', 'Status', 'Root Cause', 'Preventive Action']
     const rows = filteredClusters.map((c) => [
-      c.id,
-      c.district,
-      c.ward,
-      c.department,
-      c.severity,
+      safeCell(c.id),
+      safeCell(c.district),
+      safeCell(c.ward),
+      safeCell(c.department),
+      safeCell(c.severity),
       c.repeatCount,
-      c.status,
-      `"${c.rootCause.replace(/"/g, '""')}"`,
-      `"${c.preventiveAction.replace(/"/g, '""')}"`,
+      safeCell(c.status),
+      safeCell(c.rootCause),
+      safeCell(c.preventiveAction),
     ])
     const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
