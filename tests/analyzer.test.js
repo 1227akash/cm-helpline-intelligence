@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { analyzeGrievance, redactPII } from '../src/utils/analyzer.js'
+import { INITIAL_CLUSTERS, MP_DISTRICTS } from '../src/data/grievances.js'
+
+test('redactPII masks phone numbers, 12-digit IDs, and emails', () => {
+  const input = 'Call 9826012345 or email test@example.com ID 1234 5678 9012'
+  const out = redactPII(input)
+  assert.equal(out.includes('9826012345'), false)
+  assert.equal(out.includes('test@example.com'), false)
+  assert.equal(out.includes('1234 5678 9012'), false)
+  assert.ok(out.includes('[PHONE_REDACTED]'))
+  assert.ok(out.includes('[EMAIL_REDACTED]'))
+  assert.ok(out.includes('[ID_REDACTED]'))
+})
+
+test('analyzeGrievance detects Hindi Devanagari and matches Bhopal Energy cluster', () => {
+  const res = analyzeGrievance('कोलार रोड भोपाल में ट्रांसफार्मर खराब है, बिजली नहीं आ रही 9826012345', true)
+  assert.equal(res.language, 'Hindi (Devanagari)')
+  assert.equal(res.matchedClusterId, 'RC-101')
+  assert.equal(res.district, 'Bhopal')
+  assert.ok(res.cleanedText.includes('[PHONE_REDACTED]'))
+  assert.ok(res.confidence >= 74)
+})
+
+test('analyzeGrievance matches Indore Water PHE cluster in English', () => {
+  const res = analyzeGrievance('Water pipeline leak near Vijay Nagar Indore', true)
+  assert.equal(res.language, 'English / Hinglish')
+  assert.equal(res.matchedClusterId, 'RC-102')
+  assert.equal(res.district, 'Indore')
+})
+
+test('dataset covers all 8 MP districts with bilingual fields', () => {
+  assert.equal(MP_DISTRICTS.length, 8)
+  assert.ok(INITIAL_CLUSTERS.length >= 8)
+  for (const c of INITIAL_CLUSTERS) {
+    assert.ok(c.titleHi && c.rootCauseHi && c.preventiveActionHi)
+  }
+})
