@@ -1,40 +1,40 @@
 :root {
-  --bg: #000000;
-  --bg-accent-1: rgba(255, 255, 255, 0.04);
-  --bg-accent-2: rgba(255, 255, 255, 0.025);
-  --card: rgba(18, 18, 22, 0.62);
-  --card-inner: rgba(26, 26, 32, 0.55);
-  --card-border: rgba(255, 255, 255, 0.12);
+  --bg: #0c0a14;
+  --bg-accent-1: rgba(124, 58, 237, 0.08);
+  --bg-accent-2: rgba(139, 92, 246, 0.05);
+  --card: rgba(19, 17, 28, 0.54);
+  --card-inner: rgba(28, 24, 42, 0.48);
+  --card-border: rgba(167, 139, 250, 0.16);
   --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --text: #fafafa;
-  --muted: #a1a1aa;
-  --accent: #38bdf8;
-  --ember: #fb923c;
-  --input-bg: rgba(10, 10, 14, 0.72);
-  --chip-bg: rgba(255, 255, 255, 0.08);
-  --chip-text: #e4e4e7;
+  --text: #f7f6fa;
+  --muted: #a8a2bc;
+  --accent: #a78bfa;
+  --ember: #8b5cf6;
+  --input-bg: rgba(12, 10, 20, 0.72);
+  --chip-bg: rgba(167, 139, 250, 0.12);
+  --chip-text: #ede9fe;
   --glass-text: #ffffff;
-  --glass-border: rgba(255, 255, 255, 0.24);
+  --glass-border: rgba(167, 139, 250, 0.3);
 }
 
 [data-theme="light"],
 .theme-light {
-  --bg: #ebedf2;
-  --bg-accent-1: rgba(255, 255, 255, 0.65);
-  --bg-accent-2: rgba(203, 213, 225, 0.4);
-  --card: rgba(255, 255, 255, 0.58);
-  --card-inner: rgba(255, 255, 255, 0.52);
-  --card-border: rgba(255, 255, 255, 0.85);
-  --card-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --text: #14171f;
-  --muted: #525866;
-  --accent: #0284c7;
-  --ember: #ea580c;
-  --input-bg: rgba(255, 255, 255, 0.75);
-  --chip-bg: rgba(255, 255, 255, 0.7);
-  --chip-text: #1e293b;
-  --glass-text: #14171f;
-  --glass-border: rgba(255, 255, 255, 0.9);
+  --bg: #f7f6fa;
+  --bg-accent-1: rgba(255, 255, 255, 0.7);
+  --bg-accent-2: rgba(221, 214, 254, 0.35);
+  --card: rgba(255, 255, 255, 0.45);
+  --card-inner: rgba(255, 255, 255, 0.38);
+  --card-border: rgba(124, 58, 237, 0.14);
+  --card-shadow: 0 12px 32px rgba(19, 17, 28, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --text: #13111c;
+  --muted: #5b5570;
+  --accent: #7c3aed;
+  --ember: #6d28d9;
+  --input-bg: rgba(255, 255, 255, 0.78);
+  --chip-bg: rgba(124, 58, 237, 0.08);
+  --chip-text: #13111c;
+  --glass-text: #13111c;
+  --glass-border: rgba(124, 58, 237, 0.22);
   color-scheme: light only;
 }
 
@@ -81,11 +81,30 @@ h1, h2, h3, .font-display {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background:
     radial-gradient(circle at 15% 15%, var(--bg-accent-1), transparent 45%),
     radial-gradient(circle at 85% 80%, var(--bg-accent-2), transparent 45%),
     var(--bg);
-  transition: background 0.3s ease;
+}
+
+.mp-bg-logo {
+  width: min(76vw, 540px);
+  height: min(76vw, 540px);
+  object-fit: contain;
+  opacity: 0.22;
+  filter: grayscale(100%) invert(1);
+  mix-blend-mode: screen;
+  user-select: none;
+  pointer-events: none;
+}
+
+.theme-light .mp-bg-logo {
+  opacity: 0.26;
+  filter: grayscale(100%) contrast(1.2);
+  mix-blend-mode: multiply;
 }
 
 .app-shell {
@@ -444,8 +463,8 @@ textarea.grievance-input:focus {
 .cluster-card,
 .detail-box,
 .result-box {
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
   box-shadow: var(--card-shadow);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }

@@ -235,7 +235,9 @@ export default function App() {
   return (
     <>
       <LiquidGlassFilter />
-      <div className={`ambient-bg theme-${theme}`} />
+      <div className={`ambient-bg theme-${theme}`}>
+        <img src="/mp-emblem.jpg" alt="" className="mp-bg-logo" aria-hidden="true" />
+      </div>
 
       <div className={`app-shell theme-${theme}`}>
         <header className="topbar">
@@ -263,7 +265,12 @@ export default function App() {
             <LiquidGlassButton
               style={{ minWidth: 76, padding: '9px 14px', fontSize: 12.5 }}
               ariaLabel="Toggle theme"
-              onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
+              onClick={() => {
+                const next = theme === 'dark' ? 'light' : 'dark'
+                document.documentElement.setAttribute('data-theme', next)
+                document.body.setAttribute('data-theme', next)
+                setTheme(next)
+              }}
             >
               {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
               <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
