@@ -118,6 +118,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
+    document.body.setAttribute('data-theme', theme)
   }, [theme])
 
   useEffect(() => {
@@ -231,11 +232,11 @@ export default function App() {
             </LiquidGlassButton>
 
             <LiquidGlassButton
-              circle
               ariaLabel="Toggle theme"
               onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
             </LiquidGlassButton>
 
             <LiquidGlassButton onClick={() => setRedactEnabled((v) => !v)}>
