@@ -209,9 +209,9 @@ export default function App() {
   return (
     <>
       <LiquidGlassFilter />
-      <div className="ambient-bg" />
+      <div className={`ambient-bg theme-${theme}`} />
 
-      <div className="app-shell">
+      <div className={`app-shell theme-${theme}`}>
         <header className="topbar">
           <div className="brand">
             <div className="brand-badge">181</div>

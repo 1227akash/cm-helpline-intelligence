@@ -16,7 +16,8 @@
   --glass-border: rgba(255, 255, 255, 0.24);
 }
 
-[data-theme="light"] {
+[data-theme="light"],
+.theme-light {
   --bg: #f7f7f5;
   --bg-accent-1: transparent;
   --bg-accent-2: transparent;
@@ -32,16 +33,19 @@
   --chip-text: #18181b;
   --glass-text: #111111;
   --glass-border: rgba(0, 0, 0, 0.18);
-  color-scheme: light;
+  color-scheme: light only;
 }
 
 [data-theme="light"] body,
-[data-theme="light"] .ambient-bg {
+[data-theme="light"] .ambient-bg,
+.ambient-bg.theme-light {
   background: #f7f7f5 !important;
 }
 
-[data-theme="light"] .glass-btn {
-  background: rgba(255, 255, 255, 0.72);
+[data-theme="light"] .glass-btn,
+.theme-light .glass-btn {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #111111 !important;
   box-shadow:
     0 8px 20px rgba(0, 0, 0, 0.08),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
