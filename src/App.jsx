@@ -19,6 +19,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import LiquidGlassButton, { LiquidGlassFilter } from './components/LiquidGlassButton'
+import MPInteractiveMap from './components/MPInteractiveMap'
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from './data/grievances'
 import { analyzeGrievance } from './utils/analyzer'
 
@@ -120,6 +121,7 @@ export default function App() {
   const [theme, setTheme] = useState('light')
   const [copiedId, setCopiedId] = useState(null)
   const [listening, setListening] = useState(false)
+  const [resetSpins, setResetSpins] = useState(0)
 
   const t = UI_TEXT[lang]
 
@@ -299,18 +301,23 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            <LiquidGlassButton
-              style={{ minWidth: 80, padding: '9px 14px', fontSize: 12.5 }}
+          <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+            <button
+              type="button"
+              className={`liquid-pill-toggle ${lang === 'hi' ? 'is-slid' : ''}`}
+              aria-label="Toggle language"
               onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
             >
-              <Languages size={14} />
+              <span className="liquid-pill-knob">
+                <Languages size={15} />
+              </span>
               <span>{lang === 'en' ? 'हिंदी' : 'English'}</span>
-            </LiquidGlassButton>
+            </button>
 
-            <LiquidGlassButton
-              style={{ minWidth: 76, padding: '9px 14px', fontSize: 12.5 }}
-              ariaLabel="Toggle theme"
+            <button
+              type="button"
+              className={`liquid-pill-toggle ${theme === 'dark' ? 'is-slid' : ''}`}
+              aria-label="Toggle theme"
               onClick={() => {
                 const next = theme === 'dark' ? 'light' : 'dark'
                 document.documentElement.setAttribute('data-theme', next)
@@ -318,29 +325,43 @@ export default function App() {
                 setTheme(next)
               }}
             >
-              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              <span className="liquid-pill-knob">
+                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              </span>
               <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-            </LiquidGlassButton>
+            </button>
 
-            <LiquidGlassButton
-              style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
+            <button
+              type="button"
+              className={`liquid-pill-toggle ${!redactEnabled ? 'is-slid' : ''}`}
+              aria-label="Toggle PII redaction"
               onClick={() => setRedactEnabled((v) => !v)}
             >
-              <ShieldCheck size={14} />
+              <span className="liquid-pill-knob">
+                <ShieldCheck size={15} />
+              </span>
               <span>PII: {redactEnabled ? 'ON' : 'OFF'}</span>
-            </LiquidGlassButton>
+            </button>
 
-            <LiquidGlassButton
-              circle
-              style={{ width: 38, height: 38, minWidth: 38, minHeight: 38 }}
-              ariaLabel="Reset filter"
+            <button
+              type="button"
+              className="liquid-circle-btn"
+              aria-label="Reset filter"
+              title={lang === 'hi' ? 'रीसेट करें' : 'Reset filter'}
               onClick={() => {
+                setResetSpins((s) => s + 1)
                 setSelectedDistrict('All')
                 setAnalysis(null)
               }}
             >
-              <RefreshCw size={15} />
-            </LiquidGlassButton>
+              <RefreshCw
+                size={16}
+                style={{
+                  transform: `rotate(${resetSpins * 720}deg)`,
+                  transition: 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              />
+            </button>
           </div>
         </header>
 
@@ -458,10 +479,10 @@ export default function App() {
                 <div style={{ fontSize: 13, marginBottom: 6 }}>
                   <strong>{t.deptLabel}</strong> {analysis.department} ({analysis.district})
                 </div>
-                <div style={{ fontSize: 13, color: '#e11d48', marginBottom: 6 }}>
+                <div style={{ fontSize: 13, color: '#000000', marginBottom: 6 }}>
                   <strong>{t.rootCauseLabel}</strong> {analysis.rootCause}
                 </div>
-                <div style={{ fontSize: 13, color: '#059669' }}>
+                <div style={{ fontSize: 13, color: '#000000' }}>
                   <strong>{t.preventiveLabel}</strong> {analysis.preventiveAction}
                 </div>
               </div>
@@ -516,10 +537,19 @@ export default function App() {
           </div>
         </section>
 
+        {/* DEDICATED SEPARATE MP MAP INTELLIGENCE SECTION */}
+        <MPInteractiveMap
+          districts={MP_DISTRICTS}
+          clusters={clusters}
+          selectedDistrict={selectedDistrict}
+          onSelectDistrict={setSelectedDistrict}
+          lang={lang}
+        />
+
         <section id="clusters-section" className="panel" style={{ marginBottom: 22 }}>
           <div className="panel-header">
             <div className="panel-title">
-              <BarChart3 size={18} color="#10b981" />
+              <BarChart3 size={18} color="#000000" />
               <span>
                 {lang === 'hi'
                   ? 'निवारक कार्रवाई का प्रभाव (पहले बनाम बाद में)'
@@ -536,26 +566,40 @@ export default function App() {
                   ? Math.max(1, Math.round(before * 0.18))
                   : Math.max(2, Math.round(before * 0.28))
               const maxVal = Math.max(50, before)
+              const barStyle = (pct, tone = 'black') => ({
+                width: `${pct}%`,
+                height: '100%',
+                borderRadius: 999,
+                background:
+                  tone === 'gray'
+                    ? 'linear-gradient(90deg, #4b5563 0%, rgba(107, 114, 128, 0.78) 60%, rgba(156, 163, 175, 0.32) 92%, rgba(255, 255, 255, 0.9) 100%)'
+                    : 'linear-gradient(90deg, #000000 0%, rgba(17, 24, 39, 0.78) 60%, rgba(17, 24, 39, 0.25) 92%, rgba(255, 255, 255, 0.85) 100%)',
+                boxShadow:
+                  tone === 'gray'
+                    ? 'inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(55, 65, 81, 0.45), 0 0 10px rgba(107, 114, 128, 0.35)'
+                    : 'inset 0 2px 3px rgba(255, 255, 255, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.6), 0 0 10px rgba(0, 0, 0, 0.35)',
+                transition: 'width 0.4s ease',
+              })
               return (
                 <div key={c.id} className="detail-box" style={{ padding: '14px 16px' }}>
                   <div style={{ fontWeight: 600, fontSize: 13.5, marginBottom: 10 }}>
                     {lang === 'hi' ? c.districtHi : c.district} · {c.id}
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, fontSize: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontSize: 12 }}>
                     <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'पहले' : 'Before'}</span>
-                    <div style={{ flex: 1, maxWidth: 160, height: 8, background: 'var(--chip-bg)', borderRadius: 999, overflow: 'hidden' }}>
-                      <div style={{ width: `${(before / maxVal) * 100}%`, height: '100%', background: '#f43f5e', borderRadius: 999 }} />
+                    <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(0, 0, 0, 0.08)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
+                      <div style={barStyle((before / maxVal) * 100, 'black')} />
                     </div>
-                    <strong style={{ color: '#f43f5e' }}>{before}</strong>
+                    <strong style={{ color: '#000000' }}>{before}</strong>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
                     <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'बाद में' : 'After'}</span>
-                    <div style={{ flex: 1, maxWidth: 160, height: 8, background: 'var(--chip-bg)', borderRadius: 999, overflow: 'hidden' }}>
-                      <div style={{ width: `${(after / maxVal) * 100}%`, height: '100%', background: '#10b981', borderRadius: 999 }} />
+                    <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(0, 0, 0, 0.08)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
+                      <div style={barStyle((after / maxVal) * 100, 'gray')} />
                     </div>
-                    <strong style={{ color: '#10b981' }}>{after}</strong>
+                    <strong style={{ color: '#4b5563' }}>{after}</strong>
                   </div>
                 </div>
               )
@@ -629,7 +673,7 @@ export default function App() {
                       {c.status === 'Verified' ? (
                         <CheckCircle2 size={15} color="#10b981" />
                       ) : (
-                        <AlertTriangle size={15} color="#f59e0b" />
+                        <AlertTriangle size={15} color="#000000" />
                       )}
                       <span>{lang === 'hi' ? STATUS_HI[c.status] : c.status}</span>
                     </LiquidGlassButton>
@@ -638,9 +682,9 @@ export default function App() {
 
                 <div className="cluster-detail-grid">
                   <div className="detail-box">
-                    <div className="detail-box-label" style={{ color: 'var(--ember)' }}>
-                      <MapPin size={13} />
-                      <span>{lang === 'hi' ? 'कहाँ समस्या है' : 'Where'}</span>
+                    <div className="detail-box-label" style={{ color: '#000000', fontWeight: 800 }}>
+                      <MapPin size={13} color="#000000" />
+                      <span>{lang === 'hi' ? 'कहाँ समस्या है (Where)' : 'Where'}</span>
                     </div>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
                       {lang === 'hi' ? c.districtHi : c.district}
@@ -654,22 +698,22 @@ export default function App() {
                   </div>
 
                   <div className="detail-box">
-                    <div className="detail-box-label" style={{ color: '#f43f5e' }}>
-                      <AlertTriangle size={13} />
-                      <span>{lang === 'hi' ? 'असली समस्या (Root Cause)' : 'Problem (Root Cause)'}</span>
+                    <div className="detail-box-label" style={{ color: '#000000', fontWeight: 800 }}>
+                      <AlertTriangle size={13} color="#000000" />
+                      <span>{lang === 'hi' ? 'समस्या (Problem - Root Cause)' : 'Problem (Root Cause)'}</span>
                     </div>
                     <div>{lang === 'hi' ? c.rootCauseHi : c.rootCause}</div>
                   </div>
 
                   <div className="detail-box">
-                    <div className="detail-box-label" style={{ color: '#10b981' }}>
-                      <CheckCircle2 size={13} />
-                      <span>{lang === 'hi' ? 'समाधान (Preventive Action)' : 'Solution (Preventive Action)'}</span>
+                    <div className="detail-box-label" style={{ color: '#000000', fontWeight: 800 }}>
+                      <CheckCircle2 size={13} color="#000000" />
+                      <span>{lang === 'hi' ? 'समाधान (Solution - Preventive Action)' : 'Solution (Preventive Action)'}</span>
                     </div>
                     <div style={{ marginBottom: 6 }}>
                       {lang === 'hi' ? c.preventiveActionHi : c.preventiveAction}
                     </div>
-                    <div style={{ fontSize: 12, color: '#10b981', fontWeight: 600 }}>
+                    <div style={{ fontSize: 12, color: '#000000', fontWeight: 700 }}>
                       {lang === 'hi' ? c.expectedImpactHi : c.expectedImpact}
                     </div>
                   </div>

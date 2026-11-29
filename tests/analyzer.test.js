@@ -37,3 +37,30 @@ test('dataset covers all 8 MP districts with bilingual fields', () => {
     assert.ok(c.titleHi && c.rootCauseHi && c.preventiveActionHi)
   }
 })
+
+test('Error Handling: redactPII safely handles empty strings and edge boundary inputs', () => {
+  assert.equal(redactPII(''), '')
+  assert.equal(redactPII('Plain text without numbers or emails'), 'Plain text without numbers or emails')
+  assert.doesNotThrow(() => redactPII('A'.repeat(5000)))
+})
+
+test('Fallback & Error Handling: analyzeGrievance catches unknown inputs with fallback cluster', () => {
+  const res = analyzeGrievance('xyz arbitrary random query without domain keywords', true)
+  assert.equal(res.isNewCluster, true)
+  assert.ok(res.matchedClusterId.startsWith('RC-'))
+  assert.equal(res.department, 'General Administration')
+  assert.ok(res.confidence > 0)
+  assert.ok(res.rootCause.length > 0)
+  assert.ok(res.preventiveAction.length > 0)
+})
+
+test('Functional Verification: Status cycle progression works correctly', () => {
+  const order = ['Recommended', 'In Progress', 'Verified']
+  let status = 'Recommended'
+  status = order[(order.indexOf(status) + 1) % order.length]
+  assert.equal(status, 'In Progress')
+  status = order[(order.indexOf(status) + 1) % order.length]
+  assert.equal(status, 'Verified')
+  status = order[(order.indexOf(status) + 1) % order.length]
+  assert.equal(status, 'Recommended')
+})

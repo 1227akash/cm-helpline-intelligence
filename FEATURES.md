@@ -1,38 +1,31 @@
 # CM Helpline 181 — Grievance Root-Cause Intelligence & Repeat-Complaint Prevention
 
-A lightweight, bilingual (Hindi & English) AI analytics layer built for **PromptWars × DevLinkHub (MP Public Service Innovation)** to detect recurring grievance patterns, identify underlying service-delivery root causes, and track preventive interventions.
+## Core Features Implemented
 
-## Key Features & How They Work
+1. **Dedicated Madhya Pradesh Interactive Geographic Map (`MPInteractiveMap.jsx`)**
+   - Separate, standalone MP state silhouette map with 8 key districts (**Bhopal, Indore, Jabalpur, Gwalior, Rewa, Ujjain, Sagar, Satna**).
+   - **Glowing District Nodes**: Pulsing halo indicators when "Show All" is active or when a specific district is selected.
+   - **Touch, Pinch & Scroll Zoom + Pan**: Supports 2-finger pinch-to-zoom, drag-to-pan, mouse-wheel zoom, and `+` / `-` / `Reset` controls.
+   - **Interactive Hover Preventive Impact Card**: Displays district repeat rate, estimated repeat escalations prevented (`-68%`), dual-tone Black & Gray progress bar, root cause, and recommended preventive action.
 
-1. **Live Hindi / English Grievance Analyzer**
-   - Accepts complaints in Hindi (Devanagari), Hinglish, or English (up to 1,000 chars).
-   - Automatically detects language, matches against root-cause clusters, and displays a **Near-Duplicate Match %** similarity score.
-   - Updates district repeat counts and KPIs in real time.
+2. **Live Bilingual Grievance Analyzer (Hindi + English + Voice Input)**
+   - Detects Hindi Devanagari vs. English/Hinglish automatically.
+   - Semantic keyword clustering maps incoming complaints to existing root-cause clusters (`RC-101` to `RC-108`) or creates a new localized cluster (`RC-2xx`) with confidence scoring.
+   - Web Speech API voice input (`hi-IN` / `en-IN`) with safe error/fallback handling.
 
-2. **Consented Voice-to-Grievance Input**
-   - Uses browser-native Web Speech API (`hi-IN` / `en-IN`) only when the user clicks **Voice Input** (consented speech-to-text).
+3. **Real-Time PII Redaction & Security Guardrails**
+   - Automatically masks 10-digit mobile numbers (`[PHONE_REDACTED]`), 12-digit IDs (`[ID_REDACTED]`), and email addresses (`[EMAIL_REDACTED]`).
+   - Input length capped (`maxLength={1000}`), JSX auto-escaping against XSS, and strict production security headers (`vercel.json`, `public/_headers`).
 
-3. **PII Auto-Redaction & Governance Guardrails (`PII: ON / OFF`)**
-   - Automatically redacts mobile numbers, 12-digit IDs, and emails (`[PHONE_REDACTED]`, `[ID_REDACTED]`, `[EMAIL_REDACTED]`).
-   - Enforces zero automated adverse action against complainants or officers.
+4. **Preventive Impact Analytics (Before vs. After)**
+   - 3D pill-shaped fading Black (`Before`) and Gray (`After`) progress bars showing projected repeat-complaint reduction across all filtered districts.
 
-4. **MP District Repeat-Complaint Heatmap**
-   - Interactive district grid covering 8 Madhya Pradesh districts (Bhopal, Indore, Jabalpur, Gwalior, Rewa, Ujjain, Sagar, Satna).
-   - Clicking any district filters KPIs, Before/After graphs, and root-cause clusters in real time.
+5. **Root-Cause Clusters & Officer Workflow**
+   - 3-column structured breakdown (**Where**, **Problem (Root Cause)**, **Solution (Preventive Action)**) in Bold Black for high readability.
+   - 1-click **Copy Brief** for field officers and **Status Lifecycle** (`Recommended` → `In Progress` → `Verified`).
+   - **CSV Export** (`cm-helpline-181-root-cause-report.csv`) for offline reporting.
 
-5. **Early-Warning Spike Alert Banner**
-   - Highlights sudden repeat-complaint spikes (e.g., Bhopal Ward 14 `+34%`) and jumps directly to the affected cluster on click.
-
-6. **Preventive Impact Graph (Before vs After)**
-   - Visualizes repeat complaints **Before** vs **After** preventive interventions per district/cluster, updating dynamically as statuses change.
-
-7. **Structured Root-Cause Clusters & Officer Feedback Loop**
-   - Every cluster clearly separates **Where** (District/Ward/Department), **Problem (Root Cause)**, and **Solution (Preventive Action + Expected Impact)**.
-   - Officers can cycle status (`Recommended` → `In Progress` → `Verified`) to update the live **Action Closure Rate** and **Projected Repeat Reduction**.
-
-8. **1-Click Officer Action Brief & CSV Export**
-   - **Copy Brief**: Copies a formatted official summary for department officers.
-   - **Export CSV**: Downloads the filtered root-cause & intervention report as `cm-helpline-181-root-cause-report.csv`.
-
-9. **Bilingual UI + Light/Dark Frosted Glass Theme**
-   - Instant, flicker-free switching between **English / हिंदी** and **Light / Dark** frosted-glass themes.
+6. **Liquid Glass Pill Toggles & Accessibility**
+   - Smooth sliding **Liquid Glass Pill Toggles** for **हिंदी / English**, **Dark / Light Mode** (flicker-free GPU-accelerated), and **PII: ON / OFF**.
+   - Circular **Refresh / Reset** button with smooth 2x (`720°`) spin animation.
+   - Circular `181` brand badge on both mobile and desktop, semantic landmarks, `aria-live` regions, and keyboard-accessible controls.
