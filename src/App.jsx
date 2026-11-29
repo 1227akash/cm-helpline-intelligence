@@ -3,7 +3,10 @@ import Lenis from 'lenis'
 import {
   Activity,
   AlertTriangle,
+  BarChart3,
+  BellRing,
   CheckCircle2,
+  Copy,
   Languages,
   MapPin,
   Moon,
@@ -112,7 +115,8 @@ export default function App() {
   const [redactEnabled, setRedactEnabled] = useState(true)
   const [analysis, setAnalysis] = useState(null)
   const [lang, setLang] = useState('en')
-  const [theme, setTheme] = useState('dark')
+  const [theme, setTheme] = useState('light')
+  const [copiedId, setCopiedId] = useState(null)
 
   const t = UI_TEXT[lang]
 
@@ -135,19 +139,28 @@ export default function App() {
     }
   }, [])
 
-  const totalRepeats = useMemo(
-    () => clusters.reduce((sum, c) => sum + c.repeatCount, 0),
-    [clusters]
-  )
-  const verifiedCount = useMemo(
-    () => clusters.filter((c) => c.status === 'Verified').length,
-    [clusters]
-  )
-
   const filteredClusters = useMemo(() => {
     if (selectedDistrict === 'All') return clusters
     return clusters.filter((c) => c.district === selectedDistrict)
   }, [clusters, selectedDistrict])
+
+  const totalRepeats = useMemo(
+    () => filteredClusters.reduce((sum, c) => sum + c.repeatCount, 0),
+    [filteredClusters]
+  )
+  const verifiedCount = useMemo(
+    () => filteredClusters.filter((c) => c.status === 'Verified').length,
+    [filteredClusters]
+  )
+  const projectedReduction = useMemo(() => {
+    if (filteredClusters.length === 0) return 0
+    return Math.min(88, Math.round(62 + (verifiedCount / filteredClusters.length) * 26))
+  }, [filteredClusters, verifiedCount])
+  const avgDetectionHrs = useMemo(() => {
+    if (selectedDistrict === 'All') return '4.2'
+    const base = filteredClusters[0]?.repeatCount ?? 15
+    return (2.1 + (base % 5) * 0.6).toFixed(1)
+  }, [selectedDistrict, filteredClusters])
 
   const handleAnalyze = () => {
     if (!grievanceText.trim()) return
@@ -206,6 +219,19 @@ export default function App() {
     )
   }
 
+  const copyBrief = (c) => {
+    const brief = [
+      `CM HELPLINE 181 — OFFICER ACTION BRIEF (${c.id})`,
+      `Where: ${c.district} (${c.ward}) | Dept: ${c.department}`,
+      `Problem (Root Cause): ${c.rootCause}`,
+      `Recommended Preventive Action: ${c.preventiveAction}`,
+      `Expected Impact: ${c.expectedImpact}`,
+    ].join('\n')
+    navigator.clipboard?.writeText(brief)
+    setCopiedId(c.id)
+    setTimeout(() => setCopiedId(null), 1800)
+  }
+
   return (
     <>
       <LiquidGlassFilter />
@@ -225,73 +251,94 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8, flexShrink: 0 }}>
             <LiquidGlassButton
-              style={{ minWidth: 96 }}
+              style={{ minWidth: 80, padding: '9px 14px', fontSize: 12.5 }}
               onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
             >
-              <Languages size={16} />
+              <Languages size={14} />
               <span>{lang === 'en' ? 'हिंदी' : 'English'}</span>
             </LiquidGlassButton>
 
             <LiquidGlassButton
-              style={{ minWidth: 92 }}
+              style={{ minWidth: 76, padding: '9px 14px', fontSize: 12.5 }}
               ariaLabel="Toggle theme"
               onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
             >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
               <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
             </LiquidGlassButton>
 
-            <LiquidGlassButton onClick={() => setRedactEnabled((v) => !v)}>
-              <ShieldCheck size={16} />
+            <LiquidGlassButton
+              style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
+              onClick={() => setRedactEnabled((v) => !v)}
+            >
+              <ShieldCheck size={14} />
               <span>PII: {redactEnabled ? 'ON' : 'OFF'}</span>
             </LiquidGlassButton>
 
             <LiquidGlassButton
               circle
+              style={{ width: 38, height: 38, minWidth: 38, minHeight: 38 }}
               ariaLabel="Reset filter"
               onClick={() => {
                 setSelectedDistrict('All')
                 setAnalysis(null)
               }}
             >
-              <RefreshCw size={17} />
+              <RefreshCw size={15} />
             </LiquidGlassButton>
           </div>
         </header>
 
-        <section className="hero">
-          <div className="hero-tag">
-            <Sparkles size={14} />
-            <span>{t.heroTag}</span>
+        <div
+          className="alert-banner"
+          onClick={() => {
+            setSelectedDistrict('Bhopal')
+            document.getElementById('clusters-section')?.scrollIntoView({ behavior: 'smooth' })
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <BellRing size={17} color="#f43f5e" />
+            <span>
+              <strong>{lang === 'hi' ? 'चेतावनी अलर्ट:' : 'Early-Warning Spike:'}</strong>{' '}
+              {lang === 'hi'
+                ? 'भोपाल (वार्ड 14) में 48 घंटों में ट्रांसफार्मर शिकायतें +34% बढ़ीं — निवारक कार्रवाई आवश्यक'
+                : 'Bhopal (Ward 14) transformer complaints spiked +34% in 48 hrs — Preventive Action Due'}
+            </span>
           </div>
-          <h1>{t.heroTitle}</h1>
-          <p>{t.heroDesc}</p>
-        </section>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#f43f5e' }}>
+            {lang === 'hi' ? 'क्लस्टर देखें →' : 'Inspect Cluster →'}
+          </span>
+        </div>
 
         <section className="kpi-grid">
           <div className="kpi-card">
             <div className="kpi-label">{t.kpi1}</div>
             <div className="kpi-value">{totalRepeats}</div>
-            <div className="kpi-sub">{t.kpi1Sub(clusters.length)}</div>
+            <div className="kpi-sub">{t.kpi1Sub(filteredClusters.length)}</div>
           </div>
           <div className="kpi-card">
             <div className="kpi-label">{t.kpi2}</div>
-            <div className="kpi-value">68%</div>
+            <div className="kpi-value">{projectedReduction}%</div>
             <div className="kpi-sub">{t.kpi2Sub}</div>
           </div>
           <div className="kpi-card">
             <div className="kpi-label">{t.kpi3}</div>
-            <div className="kpi-value">{t.kpi3Val}</div>
+            <div className="kpi-value">
+              {avgDetectionHrs} {lang === 'hi' ? 'घंटे' : 'hrs'}
+            </div>
             <div className="kpi-sub">{t.kpi3Sub}</div>
           </div>
           <div className="kpi-card">
             <div className="kpi-label">{t.kpi4}</div>
             <div className="kpi-value">
-              {Math.round((verifiedCount / clusters.length) * 100)}%
+              {filteredClusters.length > 0
+                ? Math.round((verifiedCount / filteredClusters.length) * 100)
+                : 0}
+              %
             </div>
-            <div className="kpi-sub">{t.kpi4Sub(verifiedCount, clusters.length)}</div>
+            <div className="kpi-sub">{t.kpi4Sub(verifiedCount, filteredClusters.length)}</div>
           </div>
         </section>
 
@@ -319,6 +366,7 @@ export default function App() {
 
             <textarea
               className="grievance-input"
+              maxLength={1000}
               placeholder={t.analyzerPlaceholder}
               value={grievanceText}
               onChange={(e) => setGrievanceText(e.target.value)}
@@ -390,6 +438,53 @@ export default function App() {
           </div>
         </section>
 
+        <section id="clusters-section" className="panel" style={{ marginBottom: 22 }}>
+          <div className="panel-header">
+            <div className="panel-title">
+              <BarChart3 size={18} color="#10b981" />
+              <span>
+                {lang === 'hi'
+                  ? 'निवारक कार्रवाई का प्रभाव (पहले बनाम बाद में)'
+                  : 'Preventive Impact: Repeat Complaints (Before vs After)'}
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+            {filteredClusters.map((c) => {
+              const before = c.repeatCount
+              const after =
+                c.status === 'Verified'
+                  ? Math.max(1, Math.round(before * 0.18))
+                  : Math.max(2, Math.round(before * 0.28))
+              const maxVal = Math.max(50, before)
+              return (
+                <div key={c.id} className="detail-box" style={{ padding: '14px 16px' }}>
+                  <div style={{ fontWeight: 600, fontSize: 13.5, marginBottom: 10 }}>
+                    {lang === 'hi' ? c.districtHi : c.district} · {c.id}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, fontSize: 12 }}>
+                    <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'पहले' : 'Before'}</span>
+                    <div style={{ flex: 1, maxWidth: 160, height: 8, background: 'var(--chip-bg)', borderRadius: 999, overflow: 'hidden' }}>
+                      <div style={{ width: `${(before / maxVal) * 100}%`, height: '100%', background: '#f43f5e', borderRadius: 999 }} />
+                    </div>
+                    <strong style={{ color: '#f43f5e' }}>{before}</strong>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+                    <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'बाद में' : 'After'}</span>
+                    <div style={{ flex: 1, maxWidth: 160, height: 8, background: 'var(--chip-bg)', borderRadius: 999, overflow: 'hidden' }}>
+                      <div style={{ width: `${(after / maxVal) * 100}%`, height: '100%', background: '#10b981', borderRadius: 999 }} />
+                    </div>
+                    <strong style={{ color: '#10b981' }}>{after}</strong>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
         <section className="panel">
           <div className="panel-header">
             <div className="panel-title">
@@ -424,6 +519,22 @@ export default function App() {
                       </div>
                       <div style={{ color: 'var(--muted)' }}>{t.trendWord} {c.trend}</div>
                     </div>
+
+                    <LiquidGlassButton
+                      style={{ padding: '9px 14px', fontSize: 12.5 }}
+                      onClick={() => copyBrief(c)}
+                    >
+                      <Copy size={14} />
+                      <span>
+                        {copiedId === c.id
+                          ? lang === 'hi'
+                            ? 'कॉपी हो गया ✓'
+                            : 'Copied ✓'
+                          : lang === 'hi'
+                            ? 'एक्शन ब्रीफ कॉपी'
+                            : 'Copy Brief'}
+                      </span>
+                    </LiquidGlassButton>
 
                     <LiquidGlassButton onClick={() => cycleStatus(c.id)}>
                       {c.status === 'Verified' ? (
