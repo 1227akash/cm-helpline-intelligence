@@ -285,7 +285,7 @@ export default function App() {
         <img src="/mp-emblem.jpg" alt="" className="mp-bg-logo" aria-hidden="true" />
       </div>
 
-      <div className={`app-shell theme-${theme}`}>
+      <main className={`app-shell theme-${theme}`}>
         <header className="topbar">
           <div className="brand">
             <div className="brand-badge">181</div>
@@ -420,6 +420,7 @@ export default function App() {
             <textarea
               className="grievance-input"
               maxLength={1000}
+              aria-label={t.analyzerTitle}
               placeholder={t.analyzerPlaceholder}
               value={grievanceText}
               onChange={(e) => setGrievanceText(e.target.value)}
@@ -446,7 +447,7 @@ export default function App() {
             </div>
 
             {analysis && (
-              <div className="result-box">
+              <div className="result-box" role="status" aria-live="polite">
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 12, color: 'var(--accent)' }}>
                   <span>{lang === 'hi' ? 'क्लस्टर' : 'Cluster'}: <strong>{analysis.matchedClusterId}</strong> · {analysis.language}</span>
                   <span>{lang === 'hi' ? 'समानता' : 'Near-Duplicate Match'}: <strong>{analysis.confidence}%</strong></span>
@@ -488,9 +489,18 @@ export default function App() {
               {MP_DISTRICTS.map((d) => (
                 <div
                   key={d.name}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={selectedDistrict === d.name}
                   onClick={() =>
                     setSelectedDistrict((prev) => (prev === d.name ? 'All' : d.name))
                   }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setSelectedDistrict((prev) => (prev === d.name ? 'All' : d.name))
+                    }
+                  }}
                   className={`district-card ${selectedDistrict === d.name ? 'active' : ''}`}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -676,7 +686,7 @@ export default function App() {
           </div>
           <span>PromptWars × DevLinkHub · CM Helpline 181</span>
         </footer>
-      </div>
+      </main>
     </>
   )
 }

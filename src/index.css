@@ -178,6 +178,14 @@ h1, h2, h3, .font-display {
   gap: 8px;
 }
 
+.glass-btn:focus-visible,
+.sample-chip:focus-visible,
+.district-card:focus-visible,
+textarea.grievance-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 @media (hover: hover) {
   .glass-btn:hover {
     transform: translateY(-2px) scale(1.02);
@@ -468,6 +476,14 @@ textarea.grievance-input:focus {
   -webkit-backdrop-filter: blur(9px);
   box-shadow: var(--card-shadow);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.glass-btn:focus-visible,
+.sample-chip:focus-visible,
+.district-card:focus-visible,
+textarea.grievance-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) {
