@@ -7,8 +7,10 @@ import {
   BellRing,
   CheckCircle2,
   Copy,
+  Download,
   Languages,
   MapPin,
+  Mic,
   Moon,
   RefreshCw,
   ShieldCheck,
@@ -117,6 +119,7 @@ export default function App() {
   const [lang, setLang] = useState('en')
   const [theme, setTheme] = useState('light')
   const [copiedId, setCopiedId] = useState(null)
+  const [listening, setListening] = useState(false)
 
   const t = UI_TEXT[lang]
 
@@ -230,6 +233,49 @@ export default function App() {
     navigator.clipboard?.writeText(brief)
     setCopiedId(c.id)
     setTimeout(() => setCopiedId(null), 1800)
+  }
+
+  const handleVoiceInput = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) {
+      alert(lang === 'hi' ? 'इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है।' : 'Voice input is not supported in this browser.')
+      return
+    }
+    const recognition = new SR()
+    recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'
+    recognition.interimResults = false
+    setListening(true)
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript
+      setGrievanceText((prev) => (prev ? `${prev} ${transcript}` : transcript))
+      setListening(false)
+    }
+    recognition.onerror = () => setListening(false)
+    recognition.onend = () => setListening(false)
+    recognition.start()
+  }
+
+  const exportCSV = () => {
+    const headers = ['ID', 'District', 'Ward', 'Department', 'Severity', 'Repeats', 'Status', 'Root Cause', 'Preventive Action']
+    const rows = filteredClusters.map((c) => [
+      c.id,
+      c.district,
+      c.ward,
+      c.department,
+      c.severity,
+      c.repeatCount,
+      c.status,
+      `"${c.rootCause.replace(/"/g, '""')}"`,
+      `"${c.preventiveAction.replace(/"/g, '""')}"`,
+    ])
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'cm-helpline-181-root-cause-report.csv'
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -379,16 +425,31 @@ export default function App() {
               onChange={(e) => setGrievanceText(e.target.value)}
             />
 
-            <LiquidGlassButton onClick={handleAnalyze}>
-              <Sparkles size={16} />
-              <span>{t.analyzeBtn}</span>
-            </LiquidGlassButton>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <LiquidGlassButton onClick={handleAnalyze}>
+                <Sparkles size={16} />
+                <span>{t.analyzeBtn}</span>
+              </LiquidGlassButton>
+
+              <LiquidGlassButton onClick={handleVoiceInput}>
+                <Mic size={16} color={listening ? '#f43f5e' : 'currentColor'} />
+                <span>
+                  {listening
+                    ? lang === 'hi'
+                      ? 'सुन रहा हूँ...'
+                      : 'Listening...'
+                    : lang === 'hi'
+                      ? 'बोलकर लिखें (सहमति)'
+                      : 'Voice Input'}
+                </span>
+              </LiquidGlassButton>
+            </div>
 
             {analysis && (
               <div className="result-box">
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 12, color: 'var(--accent)' }}>
                   <span>{lang === 'hi' ? 'क्लस्टर' : 'Cluster'}: <strong>{analysis.matchedClusterId}</strong> · {analysis.language}</span>
-                  <span>{lang === 'hi' ? 'विश्वास' : 'Confidence'}: <strong>{analysis.confidence}%</strong></span>
+                  <span>{lang === 'hi' ? 'समानता' : 'Near-Duplicate Match'}: <strong>{analysis.confidence}%</strong></span>
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 8 }}>
                   <strong>{lang === 'hi' ? 'सुरक्षित इनपुट:' : 'Redacted Input:'}</strong> {analysis.cleanedText}
@@ -501,6 +562,14 @@ export default function App() {
                 {selectedDistrict !== 'All' ? ` — ${selectedDistrict}` : ''}
               </span>
             </div>
+
+            <LiquidGlassButton
+              style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
+              onClick={exportCSV}
+            >
+              <Download size={14} />
+              <span>{lang === 'hi' ? 'CSV रिपोर्ट डाउनलोड' : 'Export CSV'}</span>
+            </LiquidGlassButton>
           </div>
 
           <div className="cluster-list">
@@ -519,8 +588,8 @@ export default function App() {
                     <h3 style={{ fontSize: 16.5 }}>{lang === 'hi' ? c.titleHi : c.title}</h3>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ textAlign: 'right', fontSize: 12 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                    <div style={{ fontSize: 12, minWidth: 68 }}>
                       <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ember)' }}>
                         {c.repeatCount} {t.repeatsWord}
                       </div>
@@ -528,7 +597,7 @@ export default function App() {
                     </div>
 
                     <LiquidGlassButton
-                      style={{ padding: '9px 14px', fontSize: 12.5 }}
+                      style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
                       onClick={() => copyBrief(c)}
                     >
                       <Copy size={14} />
@@ -543,7 +612,10 @@ export default function App() {
                       </span>
                     </LiquidGlassButton>
 
-                    <LiquidGlassButton onClick={() => cycleStatus(c.id)}>
+                    <LiquidGlassButton
+                      style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
+                      onClick={() => cycleStatus(c.id)}
+                    >
                       {c.status === 'Verified' ? (
                         <CheckCircle2 size={15} color="#10b981" />
                       ) : (

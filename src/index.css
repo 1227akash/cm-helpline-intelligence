@@ -396,6 +396,7 @@ h1, h2, h3, .font-display {
 
 .panel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
