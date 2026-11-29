@@ -8,11 +8,13 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  ExternalLink,
   Languages,
   MapPin,
   Mic,
   Moon,
   RefreshCw,
+  Search,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -122,6 +124,9 @@ export default function App() {
   const [copiedId, setCopiedId] = useState(null)
   const [listening, setListening] = useState(false)
   const [resetSpins, setResetSpins] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const t = UI_TEXT[lang]
 
@@ -145,9 +150,21 @@ export default function App() {
   }, [])
 
   const filteredClusters = useMemo(() => {
-    if (selectedDistrict === 'All') return clusters
-    return clusters.filter((c) => c.district === selectedDistrict)
-  }, [clusters, selectedDistrict])
+    const byDistrict =
+      selectedDistrict === 'All'
+        ? clusters
+        : clusters.filter((c) => c.district === selectedDistrict)
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return byDistrict
+    return byDistrict.filter(
+      (c) =>
+        c.id.toLowerCase().includes(q) ||
+        c.district.toLowerCase().includes(q) ||
+        c.department.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.rootCause.toLowerCase().includes(q)
+    )
+  }, [clusters, selectedDistrict, searchQuery])
 
   const totalRepeats = useMemo(
     () => filteredClusters.reduce((sum, c) => sum + c.repeatCount, 0),
@@ -290,15 +307,21 @@ export default function App() {
       <main className={`app-shell theme-${theme}`}>
         <header className="topbar">
           <div className="brand">
+            <button
+              type="button"
+              className="liquid-circle-btn"
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              title={lang === 'hi' ? 'मेनू खोलें' : 'Open menu'}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span className={`hamburger-lines ${menuOpen ? 'is-open' : ''}`}>
+                <span />
+                <span />
+                <span />
+              </span>
+            </button>
             <div className="brand-badge">181</div>
-            <div>
-              <div className="font-display" style={{ fontWeight: 700, fontSize: 16 }}>
-                {t.brandTitle}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                {t.brandSub}
-              </div>
-            </div>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 12, flexShrink: 0 }}>
@@ -346,11 +369,23 @@ export default function App() {
             <button
               type="button"
               className="liquid-circle-btn"
+              aria-label="Search clusters"
+              aria-expanded={searchOpen}
+              title={lang === 'hi' ? 'खोजें' : 'Search'}
+              onClick={() => setSearchOpen((s) => !s)}
+            >
+              <Search size={15} />
+            </button>
+
+            <button
+              type="button"
+              className="liquid-circle-btn"
               aria-label="Reset filter"
               title={lang === 'hi' ? 'रीसेट करें' : 'Reset filter'}
               onClick={() => {
                 setResetSpins((s) => s + 1)
                 setSelectedDistrict('All')
+                setSearchQuery('')
                 setAnalysis(null)
               }}
             >
@@ -364,6 +399,132 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {searchOpen && (
+          <div
+            className="panel"
+            style={{
+              marginBottom: 16,
+              padding: '10px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              animation: 'fadeIn 0.2s ease-out',
+            }}
+          >
+            <Search size={16} color="var(--muted)" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                lang === 'hi'
+                  ? 'जिला, विभाग, या क्लस्टर (जैसे Bhopal, Energy, RC-101) खोजें...'
+                  : 'Search by district, department, or cluster (e.g., Bhopal, Energy, RC-101)...'
+              }
+              aria-label="Search grievances and clusters"
+              style={{
+                flex: 1,
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--text)',
+                fontSize: 14,
+                outline: 'none',
+                fontFamily: 'inherit',
+              }}
+              autoFocus
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="sample-chip"
+                onClick={() => setSearchQuery('')}
+              >
+                {lang === 'hi' ? 'साफ़ करें' : 'Clear'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {menuOpen && (
+          <>
+            <div
+              className="side-drawer-backdrop"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <aside className="side-drawer" aria-label="Quick Navigation Menu">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 6px 12px', borderBottom: '1px solid var(--card-border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="brand-badge" style={{ width: 32, height: 32, minWidth: 32, minHeight: 32, fontSize: 11 }}>181</div>
+                  <strong style={{ fontSize: 14 }}>CM Helpline 181</strong>
+                </div>
+                <button
+                  type="button"
+                  className="liquid-circle-btn"
+                  style={{ width: 32, height: 32, minWidth: 32, minHeight: 32 }}
+                  aria-label="Close menu"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <a
+                href="#mp-map-dedicated-section"
+                className="side-drawer-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                <MapPin size={16} />
+                <span>{lang === 'hi' ? 'म.प्र. जिला मानचित्र' : 'MP District Map'}</span>
+              </a>
+
+              <a
+                href="#clusters-section"
+                className="side-drawer-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                <BarChart3 size={16} />
+                <span>{lang === 'hi' ? 'निवारक प्रभाव' : 'Preventive Impact'}</span>
+              </a>
+
+              <div style={{ height: 1, background: 'var(--card-border)', margin: '6px 0' }} />
+
+              <a
+                href="https://mp.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="side-drawer-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                <ExternalLink size={16} />
+                <span>{lang === 'hi' ? 'म.प्र. शासन होमपेज (mp.gov.in)' : 'MP Govt. Home Page (mp.gov.in)'}</span>
+              </a>
+
+              <a
+                href="https://services.mp.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="side-drawer-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                <ExternalLink size={16} />
+                <span>{lang === 'hi' ? 'म.प्र. ई-सेवाएं (services.mp.gov.in)' : 'MP e-Services (services.mp.gov.in)'}</span>
+              </a>
+
+              <a
+                href="https://cmhelpline.mp.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="side-drawer-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                <ExternalLink size={16} />
+                <span>{lang === 'hi' ? 'सीएम हेल्पलाइन 181 पोर्टल' : 'CM Helpline 181 Portal'}</span>
+              </a>
+            </aside>
+          </>
+        )}
 
         <div
           className="alert-banner"
@@ -387,33 +548,96 @@ export default function App() {
         </div>
 
         <section className="kpi-grid">
-          <div className="kpi-card">
-            <div className="kpi-label">{t.kpi1}</div>
-            <div className="kpi-value">{totalRepeats}</div>
-            <div className="kpi-sub">{t.kpi1Sub(filteredClusters.length)}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-label">{t.kpi2}</div>
-            <div className="kpi-value">{projectedReduction}%</div>
-            <div className="kpi-sub">{t.kpi2Sub}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-label">{t.kpi3}</div>
-            <div className="kpi-value">
-              {avgDetectionHrs} {lang === 'hi' ? 'घंटे' : 'hrs'}
-            </div>
-            <div className="kpi-sub">{t.kpi3Sub}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-label">{t.kpi4}</div>
-            <div className="kpi-value">
-              {filteredClusters.length > 0
-                ? Math.round((verifiedCount / filteredClusters.length) * 100)
-                : 0}
-              %
-            </div>
-            <div className="kpi-sub">{t.kpi4Sub(verifiedCount, filteredClusters.length)}</div>
-          </div>
+          {[
+            {
+              id: 'kpi1',
+              label: t.kpi1,
+              value: totalRepeats,
+              sub: t.kpi1Sub(filteredClusters.length),
+              ratio: Math.min(0.92, Math.max(0.2, totalRepeats / 240)),
+            },
+            {
+              id: 'kpi2',
+              label: t.kpi2,
+              value: `${projectedReduction}%`,
+              sub: t.kpi2Sub,
+              ratio: Math.min(0.92, Math.max(0.2, projectedReduction / 100)),
+            },
+            {
+              id: 'kpi3',
+              label: t.kpi3,
+              value: `${avgDetectionHrs} ${lang === 'hi' ? 'घंटे' : 'hrs'}`,
+              sub: t.kpi3Sub,
+              ratio: Math.min(0.92, Math.max(0.2, 1 - Number(avgDetectionHrs) / 10)),
+            },
+            {
+              id: 'kpi4',
+              label: t.kpi4,
+              value: `${
+                filteredClusters.length > 0
+                  ? Math.round((verifiedCount / filteredClusters.length) * 100)
+                  : 0
+              }%`,
+              sub: t.kpi4Sub(verifiedCount, filteredClusters.length),
+              ratio:
+                filteredClusters.length > 0
+                  ? Math.min(0.92, Math.max(0.18, verifiedCount / filteredClusters.length))
+                  : 0.18,
+            },
+          ].map((item) => {
+            const peakY = Math.round(78 - item.ratio * 54)
+            const peakX = Math.round(135 + item.ratio * 40)
+            return (
+              <div key={item.id} className="kpi-card">
+                <svg
+                  viewBox="0 0 240 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    pointerEvents: 'none',
+                    zIndex: 0,
+                    opacity: 0.45,
+                  }}
+                >
+                  <defs>
+                    <linearGradient id={`grad-${item.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+                      <stop offset="35%" stopColor="var(--accent)" stopOpacity="0.65" />
+                      <stop offset="68%" stopColor="var(--accent)" stopOpacity="0.9" />
+                      <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={`M 0,84 C 45,74 75,92 105,76 C ${peakX - 24},${peakY + 12} ${peakX - 12},${peakY} ${peakX},${peakY} C ${peakX + 18},${peakY} ${peakX + 28},80 240,76`}
+                    fill="none"
+                    stroke={`url(#grad-${item.id})`}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    style={{ transition: 'd 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  />
+                  <circle
+                    cx={peakX}
+                    cy={peakY}
+                    r="4.2"
+                    fill="var(--accent)"
+                    style={{
+                      filter: 'drop-shadow(0 0 6px var(--accent))',
+                      transition: 'cx 0.45s cubic-bezier(0.22, 1, 0.36, 1), cy 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                  />
+                </svg>
+                <div style={{ position: 'relative', zIndex: 1 }}>
+                  <div className="kpi-label">{item.label}</div>
+                  <div className="kpi-value">{item.value}</div>
+                  <div className="kpi-sub">{item.sub}</div>
+                </div>
+              </div>
+            )
+          })}
         </section>
 
         <section className="main-grid">
@@ -723,13 +947,6 @@ export default function App() {
           </div>
         </section>
 
-        <footer className="guardrail-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={16} />
-            <span>{t.guardrail}</span>
-          </div>
-          <span>PromptWars × DevLinkHub · CM Helpline 181</span>
-        </footer>
       </main>
     </>
   )

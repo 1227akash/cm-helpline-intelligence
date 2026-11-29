@@ -359,6 +359,8 @@ textarea.grievance-input:focus-visible {
 }
 
 .kpi-card {
+  position: relative;
+  overflow: hidden;
   padding: 18px 20px;
   border-radius: 18px;
   background: var(--card);
@@ -725,6 +727,107 @@ textarea.grievance-input:focus-visible {
   border-color: rgba(255, 255, 255, 0.28);
   background: radial-gradient(circle at 30% 30%, rgba(148, 163, 184, 0.55), rgba(30, 41, 59, 0.75) 65%, rgba(255, 255, 255, 0.2) 100%);
   color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hamburger 3-line icon with 90deg rotation */
+.hamburger-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 16px;
+  height: 12px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hamburger-lines.is-open {
+  transform: rotate(90deg);
+}
+
+.hamburger-lines span {
+  display: block;
+  width: 100%;
+  height: 2.2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* Frosted Glass Side Drawer */
+.side-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.side-drawer {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: min(290px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  z-index: 100;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: slideInLeft 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.side-drawer-item:hover {
+  background: var(--chip-bg);
+  border-color: var(--card-border);
+  transform: translateX(-2px);
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .liquid-pill-toggle.is-slid .liquid-pill-knob {

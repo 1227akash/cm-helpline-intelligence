@@ -254,6 +254,8 @@ export default function MPInteractiveMap({
           <img
             src="/mp-silhouette-gray.png"
             alt="Madhya Pradesh Map Silhouette"
+            loading="lazy"
+            decoding="async"
             style={{
               width: '100%',
               height: '100%',
@@ -286,6 +288,13 @@ export default function MPInteractiveMap({
                 onClick={(e) => {
                   e.stopPropagation()
                   onSelectDistrict(selectedDistrict === d.name ? 'All' : d.name)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onSelectDistrict(selectedDistrict === d.name ? 'All' : d.name)
+                  }
                 }}
                 onMouseEnter={() => setHoveredDistrict(d.name)}
                 onMouseLeave={() => setHoveredDistrict(null)}
