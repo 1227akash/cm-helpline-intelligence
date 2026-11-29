@@ -153,6 +153,96 @@ export const INITIAL_CLUSTERS = [
       'मऊगंज स्वास्थ्य केंद्र में डॉक्टर नहीं मिलते, मरीज परेशान होकर लौट जाते हैं।',
     ],
   },
+  {
+    id: 'RC-106',
+    title: 'damaged Streetlights & Potholes on Temple Corridor',
+    titleHi: 'मंदिर मार्ग पर खराब स्ट्रीट लाइट और गड्ढे',
+    department: 'Public Works Department (PWD)',
+    departmentHi: 'लोक निर्माण विभाग (PWD)',
+    district: 'Ujjain',
+    districtHi: 'उज्जैन',
+    ward: 'Ward 9 · Freeganj',
+    wardHi: 'वार्ड 9 · फ्रीगंज',
+    repeatCount: 14,
+    uniqueCitizens: 12,
+    trend: '+8%',
+    severity: 'low',
+    languages: ['Hindi', 'English'],
+    rootCause:
+      'Heavy pilgrim bus traffic has damaged asphalt patching near Freeganj overbridge, and timer relay failure keeps 18 LED poles off.',
+    rootCauseHi:
+      'फ्रीगंज ओवरब्रिज के पास भारी बस यातायात से सड़क पर गड्ढे हो गए हैं और टाइमर रिले खराब होने से 18 स्ट्रीट लाइट बंद हैं।',
+    preventiveAction:
+      'Resurface with M40 paver blocks + replace automated astronomical timer relay.',
+    preventiveActionHi:
+      'M40 पेवर ब्लॉक से मरम्मत करें और स्वचालित टाइमर रिले बदलें।',
+    expectedImpact: 'Cuts night-safety & road complaints by ~78%',
+    expectedImpactHi: 'सड़क और स्ट्रीट लाइट की ~78% शिकायतें कम होंगी',
+    status: 'Verified',
+    sampleComplaints: [
+      'फ्रीगंज ब्रिज के पास सड़क पर बड़े गड्ढे हैं और रात में स्ट्रीट लाइट बंद रहती है।',
+    ],
+  },
+  {
+    id: 'RC-107',
+    title: 'Irregular Handpump & Borewell Maintenance',
+    titleHi: 'हैंडपंप और बोरवेल की अनियमित मरम्मत',
+    department: 'Public Health Engineering (PHE)',
+    departmentHi: 'लोक स्वास्थ्य यांत्रिकी (PHE)',
+    district: 'Sagar',
+    districtHi: 'सागर',
+    ward: 'Block · Bina',
+    wardHi: 'ब्लॉक · बीना',
+    repeatCount: 16,
+    uniqueCitizens: 14,
+    trend: '+11%',
+    severity: 'low',
+    languages: ['Hindi'],
+    rootCause:
+      'Groundwater table drop of 12 ft in Bina block left 9 handpumps dry due to missing riser-pipe extensions.',
+    rootCauseHi:
+      'बीना ब्लॉक में भूजल स्तर 12 फीट नीचे जाने और अतिरिक्त राइज़र पाइप न होने से 9 हैंडपंप सूख गए हैं।',
+    preventiveAction:
+      'Add 20-ft GI riser-pipe extensions + pre-summer mobile handpump repair van.',
+    preventiveActionHi:
+      '20 फीट GI राइज़र पाइप जोड़ें और मोबाइल हैंडपंप मरम्मत वैन तैनात करें।',
+    expectedImpact: 'Restores drinking water & stops ~80% repeat calls',
+    expectedImpactHi: 'पेयजल बहाल होगा और ~80% दोहराव कॉल रुकेंगी',
+    status: 'In Progress',
+    sampleComplaints: [
+      'बीना ब्लॉक में हैंडपंप से पानी नहीं आ रहा है, 2 बार शिकायत के बाद भी सुधार नहीं हुआ।',
+    ],
+  },
+  {
+    id: 'RC-108',
+    title: 'Rural Feeder Voltage Drop & Irrigation Motor Burnout',
+    titleHi: 'ग्रामीण फीडर वोल्टेज गिरावट और मोटर जलने की समस्या',
+    department: 'Energy (MPPKVVCL)',
+    departmentHi: 'ऊर्जा विभाग (MPPKVVCL)',
+    district: 'Satna',
+    districtHi: 'सतना',
+    ward: 'Tehsil · Maihar',
+    wardHi: 'तहसील · मैहर',
+    repeatCount: 21,
+    uniqueCitizens: 18,
+    trend: '+15%',
+    severity: 'medium',
+    languages: ['Hindi'],
+    rootCause:
+      'Single-phase capacitor bank failure on Maihar rural feeder causes voltage to dip below 160V during irrigation hours.',
+    rootCauseHi:
+      'मैहर ग्रामीण फीडर पर कैपेसिटर बैंक खराब होने से सिंचाई के समय वोल्टेज 160V से नीचे गिर जाता है।',
+    preventiveAction:
+      'Install 600 kVAR automatic capacitor bank + schedule feeder-level voltage audit.',
+    preventiveActionHi:
+      '600 kVAR स्वचालित कैपेसिटर बैंक लगाएं और फीडर वोल्टेज ऑडिट करें।',
+    expectedImpact: 'Prevents ~84% low-voltage repeat grievances',
+    expectedImpactHi: 'कम वोल्टेज की ~84% दोहराव शिकायतें रुकेंगी',
+    status: 'Recommended',
+    sampleComplaints: [
+      'मैहर क्षेत्र में वोल्टेज बहुत कम आ रहा है, किसानों की मोटर जल रही है।',
+    ],
+  },
 ]
 
 export const MP_DISTRICTS = [
