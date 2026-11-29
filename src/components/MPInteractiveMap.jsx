@@ -115,7 +115,7 @@ export default function MPInteractiveMap({
   const activeHover = hoveredDistrict ? getDistrictData(hoveredDistrict) : null
 
   return (
-    <section id="mp-map-dedicated-section" className="panel" style={{ marginBottom: 18, padding: '14px 18px' }}>
+    <section id="mp-map-dedicated-section" className="panel" style={{ marginBottom: 30, padding: '14px 18px' }}>
       {/* Compact Header */}
       <div className="panel-header" style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <div className="panel-title" style={{ fontSize: 15 }}>

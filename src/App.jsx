@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   BarChart3,
   BellRing,
+  Calendar,
   CheckCircle2,
   Copy,
   Download,
@@ -127,6 +128,8 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [contactOpen, setContactOpen] = useState(false)
+  const [showAllClusters, setShowAllClusters] = useState(false)
 
   const t = UI_TEXT[lang]
 
@@ -498,7 +501,7 @@ export default function App() {
                 onClick={() => setMenuOpen(false)}
               >
                 <ExternalLink size={16} />
-                <span>{lang === 'hi' ? 'म.प्र. शासन होमपेज (mp.gov.in)' : 'MP Govt. Home Page (mp.gov.in)'}</span>
+                <span>{lang === 'hi' ? 'म.प्र. शासन होमपेज' : 'MP Govt. Home Page'}</span>
               </a>
 
               <a
@@ -509,8 +512,21 @@ export default function App() {
                 onClick={() => setMenuOpen(false)}
               >
                 <ExternalLink size={16} />
-                <span>{lang === 'hi' ? 'म.प्र. ई-सेवाएं (services.mp.gov.in)' : 'MP e-Services (services.mp.gov.in)'}</span>
+                <span>{lang === 'hi' ? 'म.प्र. ई-सेवाएं' : 'MP e-Services'}</span>
               </a>
+
+              <a
+                href="https://diary.mp.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="side-drawer-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                <Calendar size={16} />
+                <span>{lang === 'hi' ? 'म.प्र. शासन कैलेंडर' : 'MP Govt. Calendar'}</span>
+              </a>
+
+              <div style={{ height: 1, background: 'var(--card-border)', margin: '6px 0' }} />
 
               <a
                 href="https://cmhelpline.mp.gov.in/"
@@ -522,6 +538,43 @@ export default function App() {
                 <ExternalLink size={16} />
                 <span>{lang === 'hi' ? 'सीएम हेल्पलाइन 181 पोर्टल' : 'CM Helpline 181 Portal'}</span>
               </a>
+
+              <button
+                type="button"
+                className="side-drawer-item"
+                aria-expanded={contactOpen}
+                onClick={() => setContactOpen((o) => !o)}
+              >
+                <MapPin size={16} />
+                <span>{lang === 'hi' ? 'संपर्क करें (Contact Us)' : 'Contact Us'}</span>
+              </button>
+
+              {contactOpen && (
+                <div
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 12,
+                    background: 'var(--card-inner)',
+                    border: '1px solid var(--card-border)',
+                    fontSize: 12,
+                    lineHeight: 1.55,
+                    color: 'var(--text)',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>
+                    Directorate of Public Relations
+                  </div>
+                  <div style={{ color: 'var(--muted)' }}>
+                    Tagore Marg, Banganga<br />
+                    Bhopal, Madhya Pradesh - 462003
+                  </div>
+                  <div style={{ marginTop: 6 }}>
+                    <div><strong>Phone:</strong> 0755-4096301</div>
+                    <div><strong>Fax:</strong> 0755-2583313</div>
+                    <div><strong>Email:</strong> cprnews09@gmail.com</div>
+                  </div>
+                </div>
+              )}
             </aside>
           </>
         )}
@@ -644,7 +697,6 @@ export default function App() {
           <div className="panel">
             <div className="panel-header">
               <div className="panel-title">
-                <Activity size={18} color="var(--accent)" />
                 <span>{t.analyzerTitle}</span>
               </div>
             </div>
@@ -662,14 +714,34 @@ export default function App() {
               ))}
             </div>
 
-            <textarea
-              className="grievance-input"
-              maxLength={1000}
-              aria-label={t.analyzerTitle}
-              placeholder={t.analyzerPlaceholder}
-              value={grievanceText}
-              onChange={(e) => setGrievanceText(e.target.value)}
-            />
+            <div style={{ position: 'relative', marginBottom: 12 }}>
+              <textarea
+                className="grievance-input"
+                style={{ marginBottom: 0, paddingRight: grievanceText ? 64 : 14 }}
+                maxLength={1000}
+                aria-label={t.analyzerTitle}
+                placeholder={t.analyzerPlaceholder}
+                value={grievanceText}
+                onChange={(e) => setGrievanceText(e.target.value)}
+              />
+              {grievanceText && (
+                <button
+                  type="button"
+                  className="sample-chip"
+                  aria-label={lang === 'hi' ? 'संदेश साफ़ करें' : 'Clear message'}
+                  onClick={() => setGrievanceText('')}
+                  style={{
+                    position: 'absolute',
+                    top: 10,
+                    right: 10,
+                    padding: '4px 10px',
+                    fontSize: 11.5,
+                  }}
+                >
+                  {lang === 'hi' ? 'साफ़ करें' : 'Clear'}
+                </button>
+              )}
+            </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
               <LiquidGlassButton onClick={handleAnalyze}>
@@ -770,7 +842,7 @@ export default function App() {
           lang={lang}
         />
 
-        <section id="clusters-section" className="panel" style={{ marginBottom: 22 }}>
+        <section id="clusters-section" className="panel" style={{ marginBottom: 30 }}>
           <div className="panel-header">
             <div className="panel-title">
               <BarChart3 size={18} color="#000000" />
@@ -790,18 +862,18 @@ export default function App() {
                   ? Math.max(1, Math.round(before * 0.18))
                   : Math.max(2, Math.round(before * 0.28))
               const maxVal = Math.max(50, before)
-              const barStyle = (pct, tone = 'black') => ({
+              const barStyle = (pct, tone = 'slate') => ({
                 width: `${pct}%`,
                 height: '100%',
                 borderRadius: 999,
                 background:
                   tone === 'gray'
-                    ? 'linear-gradient(90deg, #4b5563 0%, rgba(107, 114, 128, 0.78) 60%, rgba(156, 163, 175, 0.32) 92%, rgba(255, 255, 255, 0.9) 100%)'
-                    : 'linear-gradient(90deg, #000000 0%, rgba(17, 24, 39, 0.78) 60%, rgba(17, 24, 39, 0.25) 92%, rgba(255, 255, 255, 0.85) 100%)',
+                    ? 'linear-gradient(90deg, #94a3b8 0%, rgba(148, 163, 184, 0.72) 60%, rgba(203, 213, 225, 0.35) 92%, rgba(255, 255, 255, 0.9) 100%)'
+                    : 'linear-gradient(90deg, #475569 0%, rgba(100, 116, 139, 0.85) 60%, rgba(148, 163, 184, 0.4) 92%, rgba(255, 255, 255, 0.9) 100%)',
                 boxShadow:
                   tone === 'gray'
-                    ? 'inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(55, 65, 81, 0.45), 0 0 10px rgba(107, 114, 128, 0.35)'
-                    : 'inset 0 2px 3px rgba(255, 255, 255, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.6), 0 0 10px rgba(0, 0, 0, 0.35)',
+                    ? 'inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(51, 65, 85, 0.35), 0 0 8px rgba(148, 163, 184, 0.35)'
+                    : 'inset 0 2px 3px rgba(255, 255, 255, 0.3), inset 0 -2px 4px rgba(15, 23, 42, 0.45), 0 0 10px rgba(100, 116, 139, 0.4)',
                 transition: 'width 0.4s ease',
               })
               return (
@@ -812,18 +884,18 @@ export default function App() {
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontSize: 12 }}>
                     <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'पहले' : 'Before'}</span>
-                    <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(0, 0, 0, 0.08)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
-                      <div style={barStyle((before / maxVal) * 100, 'black')} />
+                    <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(148, 163, 184, 0.16)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
+                      <div style={barStyle((before / maxVal) * 100, 'slate')} />
                     </div>
-                    <strong style={{ color: '#000000' }}>{before}</strong>
+                    <strong style={{ color: 'var(--text)' }}>{before}</strong>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
                     <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'बाद में' : 'After'}</span>
-                    <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(0, 0, 0, 0.08)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
+                    <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(148, 163, 184, 0.16)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
                       <div style={barStyle((after / maxVal) * 100, 'gray')} />
                     </div>
-                    <strong style={{ color: '#4b5563' }}>{after}</strong>
+                    <strong style={{ color: 'var(--muted)' }}>{after}</strong>
                   </div>
                 </div>
               )
@@ -851,7 +923,7 @@ export default function App() {
           </div>
 
           <div className="cluster-list">
-            {filteredClusters.map((c) => (
+            {(showAllClusters ? filteredClusters : filteredClusters.slice(0, 4)).map((c) => (
               <div key={c.id} className="cluster-card">
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
                   <div>
@@ -945,6 +1017,25 @@ export default function App() {
               </div>
             ))}
           </div>
+
+          {filteredClusters.length > 4 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
+              <LiquidGlassButton
+                style={{ padding: '10px 24px', fontSize: 13 }}
+                onClick={() => setShowAllClusters((v) => !v)}
+              >
+                <span>
+                  {showAllClusters
+                    ? lang === 'hi'
+                      ? 'कम दिखाएं'
+                      : 'Show Less'
+                    : lang === 'hi'
+                      ? `सभी दिखाएं (${filteredClusters.length - 4} और)`
+                      : `Show All (${filteredClusters.length - 4} more)`}
+                </span>
+              </LiquidGlassButton>
+            </div>
+          )}
         </section>
 
       </main>
