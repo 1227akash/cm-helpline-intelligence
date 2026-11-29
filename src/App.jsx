@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Lenis from 'lenis'
-import { mountEffect } from 'glowdots'
-import { quasarDef } from 'glowdots/shapes'
 import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  Languages,
   MapPin,
+  Moon,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Sun,
   Wrench,
 } from 'lucide-react'
 import LiquidGlassButton, { LiquidGlassFilter } from './components/LiquidGlassButton'
@@ -22,28 +23,63 @@ const SAMPLE_INPUTS = [
   'पाटन जबलपुर में राशन दुकान पर अंगूठा मैच नहीं हो रहा, बुजुर्गों को राशन नहीं मिल रहा।',
 ]
 
+const UI_TEXT = {
+  en: {
+    brandTitle: 'CM Helpline 181 · Root-Cause Intelligence',
+    brandSub: 'Madhya Pradesh Public Service Innovation · Repeat-Complaint Prevention',
+    heroTag: 'AI Root-Cause & Prevention Layer',
+    heroTitle: 'Stop Closing Tickets. Fix the Root Cause.',
+    heroDesc:
+      'Moves CM Helpline 181 from ticket-level classification to semantic root-cause clustering, district-level hotspot detection, and officer-verified preventive interventions across Hindi & English grievances.',
+    kpi1: 'Repeat Grievances Clustered',
+    kpi2: 'Projected Repeat Reduction',
+    kpi3: 'Avg. Issue Detection Time',
+    kpi4: 'Action Closure Rate',
+    analyzerTitle: 'Live Hindi / English Grievance Analyzer',
+    analyzerPlaceholder:
+      'Enter or paste a CM Helpline 181 complaint in Hindi or English (include a phone number to test PII redaction)...',
+    analyzeBtn: 'Analyze & Cluster Root Cause',
+    heatmapTitle: 'MP District Repeat-Complaint Heatmap',
+    clustersTitle: 'Root-Cause Clusters & Preventive Interventions',
+    guardrail:
+      'Governance Guardrails Active: No automated adverse action against complainants or officers · PII auto-redacted · Auditable explainable summaries',
+  },
+  hi: {
+    brandTitle: 'सीएम हेल्पलाइन 181 · मूल-कारण बुद्धिमत्ता',
+    brandSub: 'मध्य प्रदेश लोक सेवा नवाचार · दोहराव-शिकायत रोकथाम',
+    heroTag: 'AI मूल-कारण और रोकथाम प्रणाली',
+    heroTitle: 'सिर्फ टिकट बंद न करें, असली जड़ ठीक करें।',
+    heroDesc:
+      'सीएम हेल्पलाइन 181 को सामान्य शिकायत वर्गीकरण से आगे बढ़ाकर हिंदी और अंग्रेजी शिकायतों में मूल-कारण क्लस्टरिंग, जिला-स्तरीय हॉटस्पॉट पहचान और निवारक कार्रवाई से जोड़ता है।',
+    kpi1: 'क्लस्टर की गई दोहराव शिकायतें',
+    kpi2: 'अनुमानित दोहराव कमी',
+    kpi3: 'औसत समस्या पहचान समय',
+    kpi4: 'कार्रवाई पूर्णता दर',
+    analyzerTitle: 'लाइव हिंदी / अंग्रेजी शिकायत विश्लेषक',
+    analyzerPlaceholder:
+      'हिंदी या अंग्रेजी में सीएम हेल्पलाइन 181 की शिकायत लिखें (PII सुरक्षा जांचने के लिए फ़ोन नंबर भी लिख सकते हैं)...',
+    analyzeBtn: 'विश्लेषण करें और मूल कारण खोजें',
+    heatmapTitle: 'म.प्र. जिला दोहराव-शिकायत हीटमैप',
+    clustersTitle: 'मूल-कारण क्लस्टर और निवारक कार्रवाई',
+    guardrail:
+      'सुरक्षा नियम सक्रिय: शिकायतकर्ता या अधिकारी के खिलाफ कोई स्वचालित दंडात्मक कार्रवाई नहीं · व्यक्तिगत जानकारी स्वतः छिपाई गई',
+  },
+}
+
 export default function App() {
-  const bgRef = useRef(null)
   const [clusters, setClusters] = useState(INITIAL_CLUSTERS)
   const [selectedDistrict, setSelectedDistrict] = useState('All')
   const [grievanceText, setGrievanceText] = useState('')
   const [redactEnabled, setRedactEnabled] = useState(true)
   const [analysis, setAnalysis] = useState(null)
+  const [lang, setLang] = useState('en')
+  const [theme, setTheme] = useState('dark')
 
-  // Mount black-hole glowdots background
+  const t = UI_TEXT[lang]
+
   useEffect(() => {
-    if (!bgRef.current) return
-    const cleanup = mountEffect(quasarDef, bgRef.current, {
-      palette: 'ember',
-      bloom: 0.55,
-      orbit: true,
-      orbitZoom: true,
-      clickBurst: true,
-    })
-    return () => {
-      if (typeof cleanup === 'function') cleanup()
-    }
-  }, [])
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
 
   // Smooth scrolling via Lenis
   useEffect(() => {
@@ -127,7 +163,7 @@ export default function App() {
   return (
     <>
       <LiquidGlassFilter />
-      <div ref={bgRef} className="glowdots-bg" />
+      <div className="ambient-bg" />
 
       <div className="app-shell">
         <header className="topbar">
@@ -135,18 +171,31 @@ export default function App() {
             <div className="brand-badge">181</div>
             <div>
               <div className="font-display" style={{ fontWeight: 700, fontSize: 16 }}>
-                CM Helpline 181 · Root-Cause Intelligence
+                {t.brandTitle}
               </div>
               <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                Madhya Pradesh Public Service Innovation · Repeat-Complaint Prevention
+                {t.brandSub}
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            <LiquidGlassButton onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}>
+              <Languages size={16} />
+              <span>{lang === 'en' ? 'हिंदी' : 'English'}</span>
+            </LiquidGlassButton>
+
+            <LiquidGlassButton
+              circle
+              ariaLabel="Toggle theme"
+              onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </LiquidGlassButton>
+
             <LiquidGlassButton onClick={() => setRedactEnabled((v) => !v)}>
               <ShieldCheck size={16} />
-              <span>PII Guardrail: {redactEnabled ? 'ON' : 'OFF'}</span>
+              <span>PII: {redactEnabled ? 'ON' : 'OFF'}</span>
             </LiquidGlassButton>
 
             <LiquidGlassButton
@@ -165,33 +214,30 @@ export default function App() {
         <section className="hero">
           <div className="hero-tag">
             <Sparkles size={14} />
-            <span>AI Root-Cause &amp; Prevention Layer</span>
+            <span>{t.heroTag}</span>
           </div>
-          <h1>Stop Closing Tickets. Fix the Root Cause.</h1>
-          <p>
-            Moves CM Helpline 181 from ticket-level classification to semantic root-cause clustering,
-            district-level hotspot detection, and officer-verified preventive interventions across Hindi &amp; English grievances.
-          </p>
+          <h1>{t.heroTitle}</h1>
+          <p>{t.heroDesc}</p>
         </section>
 
         <section className="kpi-grid">
           <div className="kpi-card">
-            <div className="kpi-label">Repeat Grievances Clustered</div>
+            <div className="kpi-label">{t.kpi1}</div>
             <div className="kpi-value">{totalRepeats}</div>
             <div className="kpi-sub">Grouped into {clusters.length} root causes</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Projected Repeat Reduction</div>
+            <div className="kpi-label">{t.kpi2}</div>
             <div className="kpi-value">68%</div>
             <div className="kpi-sub">Via preventive interventions</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Avg. Issue Detection Time</div>
+            <div className="kpi-label">{t.kpi3}</div>
             <div className="kpi-value">4.2 hrs</div>
             <div className="kpi-sub">Down from 14 days manual audit</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Action Closure Rate</div>
+            <div className="kpi-label">{t.kpi4}</div>
             <div className="kpi-value">
               {Math.round((verifiedCount / clusters.length) * 100)}%
             </div>
@@ -200,12 +246,11 @@ export default function App() {
         </section>
 
         <section className="main-grid">
-          {/* Live Hindi/English Analyzer */}
           <div className="panel">
             <div className="panel-header">
               <div className="panel-title">
-                <Activity size={18} color="#38bdf8" />
-                <span>Live Hindi / English Grievance Analyzer</span>
+                <Activity size={18} color="var(--accent)" />
+                <span>{t.analyzerTitle}</span>
               </div>
             </div>
 
@@ -224,18 +269,18 @@ export default function App() {
 
             <textarea
               className="grievance-input"
-              placeholder="Enter or paste a CM Helpline 181 complaint in Hindi or English (include a phone number to test PII redaction)..."
+              placeholder={t.analyzerPlaceholder}
               value={grievanceText}
               onChange={(e) => setGrievanceText(e.target.value)}
             />
 
             <LiquidGlassButton onClick={handleAnalyze}>
               <Sparkles size={16} />
-              <span>Analyze &amp; Cluster Root Cause</span>
+              <span>{t.analyzeBtn}</span>
             </LiquidGlassButton>
 
             {analysis && (
-              <div className="result-box">
+              <div className="result-box" style={{ color: '#f3f6fc' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 12, color: '#7dd3fc' }}>
                   <span>Cluster: <strong>{analysis.matchedClusterId}</strong> · {analysis.language}</span>
                   <span>Confidence: <strong>{analysis.confidence}%</strong></span>
@@ -256,12 +301,11 @@ export default function App() {
             )}
           </div>
 
-          {/* MP Geospatial District Heatmap */}
           <div className="panel">
             <div className="panel-header">
               <div className="panel-title">
-                <MapPin size={18} color="#fb923c" />
-                <span>MP District Repeat-Complaint Heatmap</span>
+                <MapPin size={18} color="var(--ember)" />
+                <span>{t.heatmapTitle}</span>
               </div>
               {selectedDistrict !== 'All' && (
                 <button
@@ -296,19 +340,15 @@ export default function App() {
           </div>
         </section>
 
-        {/* Root-Cause Clusters & Officer Feedback Loop */}
         <section className="panel">
           <div className="panel-header">
             <div className="panel-title">
-              <Wrench size={18} color="#38bdf8" />
+              <Wrench size={18} color="var(--accent)" />
               <span>
-                Root-Cause Clusters &amp; Preventive Interventions
+                {t.clustersTitle}
                 {selectedDistrict !== 'All' ? ` — ${selectedDistrict}` : ''}
               </span>
             </div>
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-              Click action button to update officer feedback loop
-            </span>
           </div>
 
           <div className="cluster-list">
@@ -318,7 +358,7 @@ export default function App() {
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                       <span className={`badge ${c.severity}`}>{c.severity}</span>
-                      <span style={{ fontSize: 12, color: '#94a3b8' }}>
+                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>
                         {c.id} · {c.district} ({c.ward})
                       </span>
                     </div>
@@ -327,7 +367,7 @@ export default function App() {
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ textAlign: 'right', fontSize: 12 }}>
-                      <div style={{ fontWeight: 700, fontSize: 15, color: '#fb923c' }}>
+                      <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ember)' }}>
                         {c.repeatCount} repeats
                       </div>
                       <div style={{ color: 'var(--muted)' }}>Trend {c.trend}</div>
@@ -335,19 +375,19 @@ export default function App() {
 
                     <LiquidGlassButton onClick={() => cycleStatus(c.id)}>
                       {c.status === 'Verified' ? (
-                        <CheckCircle2 size={15} color="#34d399" />
+                        <CheckCircle2 size={15} color="#10b981" />
                       ) : (
-                        <AlertTriangle size={15} color="#fbbf24" />
+                        <AlertTriangle size={15} color="#f59e0b" />
                       )}
                       <span>{c.status}</span>
                     </LiquidGlassButton>
                   </div>
                 </div>
 
-                <div style={{ fontSize: 13.5, color: '#cbd5e1', marginBottom: 6 }}>
+                <div style={{ fontSize: 13.5, marginBottom: 6 }}>
                   <strong>Underlying Root Cause:</strong> {c.rootCause}
                 </div>
-                <div style={{ fontSize: 13.5, color: '#6ee7b7', marginBottom: 8 }}>
+                <div style={{ fontSize: 13.5, color: '#10b981', marginBottom: 8 }}>
                   <strong>Preventive Intervention:</strong> {c.preventiveAction} ({c.expectedImpact})
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--muted)' }}>
@@ -361,9 +401,7 @@ export default function App() {
         <footer className="guardrail-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <ShieldCheck size={16} />
-            <span>
-              <strong>Governance Guardrails Active:</strong> No automated adverse action against complainants or officers · PII auto-redacted · Auditable explainable summaries
-            </span>
+            <span>{t.guardrail}</span>
           </div>
           <span>PromptWars × DevLinkHub · CM Helpline 181</span>
         </footer>
