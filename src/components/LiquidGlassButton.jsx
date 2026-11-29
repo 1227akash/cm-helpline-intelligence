@@ -30,6 +30,7 @@ export default function LiquidGlassButton({
   onClick,
   circle = false,
   className = '',
+  style,
   type = 'button',
   ariaLabel,
 }) {
@@ -68,6 +69,7 @@ export default function LiquidGlassButton({
       onPointerUp={handleRelease}
       onPointerLeave={handleRelease}
       onPointerCancel={handleRelease}
+      style={style}
       className={`glass-btn ${circle ? 'glass-circle' : ''} ${className}`}
     >
       <span ref={glowRef} className="surface-glow" />

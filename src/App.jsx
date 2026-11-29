@@ -226,12 +226,16 @@ export default function App() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-            <LiquidGlassButton onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}>
+            <LiquidGlassButton
+              style={{ minWidth: 96 }}
+              onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+            >
               <Languages size={16} />
               <span>{lang === 'en' ? 'हिंदी' : 'English'}</span>
             </LiquidGlassButton>
 
             <LiquidGlassButton
+              style={{ minWidth: 92 }}
               ariaLabel="Toggle theme"
               onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
             >
