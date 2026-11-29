@@ -431,14 +431,43 @@ export default function App() {
                   </div>
                 </div>
 
-                <div style={{ fontSize: 13.5, marginBottom: 6 }}>
-                  <strong>{t.rootCauseLabel}</strong> {lang === 'hi' ? c.rootCauseHi : c.rootCause}
-                </div>
-                <div style={{ fontSize: 13.5, color: '#059669', marginBottom: 8 }}>
-                  <strong>{t.preventiveLabel}</strong> {lang === 'hi' ? c.preventiveActionHi : c.preventiveAction} ({lang === 'hi' ? c.expectedImpactHi : c.expectedImpact})
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                  {t.deptLabel} {lang === 'hi' ? c.departmentHi : c.department} · {t.langLabel} {c.languages.join(', ')}
+                <div className="cluster-detail-grid">
+                  <div className="detail-box">
+                    <div className="detail-box-label" style={{ color: 'var(--ember)' }}>
+                      <MapPin size={13} />
+                      <span>{lang === 'hi' ? 'कहाँ समस्या है' : 'Where'}</span>
+                    </div>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                      {lang === 'hi' ? c.districtHi : c.district}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 4 }}>
+                      {lang === 'hi' ? c.wardHi : c.ward}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      {lang === 'hi' ? c.departmentHi : c.department}
+                    </div>
+                  </div>
+
+                  <div className="detail-box">
+                    <div className="detail-box-label" style={{ color: '#f43f5e' }}>
+                      <AlertTriangle size={13} />
+                      <span>{lang === 'hi' ? 'असली समस्या (Root Cause)' : 'Problem (Root Cause)'}</span>
+                    </div>
+                    <div>{lang === 'hi' ? c.rootCauseHi : c.rootCause}</div>
+                  </div>
+
+                  <div className="detail-box">
+                    <div className="detail-box-label" style={{ color: '#10b981' }}>
+                      <CheckCircle2 size={13} />
+                      <span>{lang === 'hi' ? 'समाधान (Preventive Action)' : 'Solution (Preventive Action)'}</span>
+                    </div>
+                    <div style={{ marginBottom: 6 }}>
+                      {lang === 'hi' ? c.preventiveActionHi : c.preventiveAction}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#10b981', fontWeight: 600 }}>
+                      {lang === 'hi' ? c.expectedImpactHi : c.expectedImpact}
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
