@@ -217,6 +217,9 @@ export default function App() {
     if (!grievanceText.trim()) return
     const res = analyzeGrievance(grievanceText, redactEnabled)
     setAnalysis(res)
+    if (res.district) {
+      setSelectedDistrict(res.district)
+    }
 
     setClusters((prev) => {
       const idx = prev.findIndex(
@@ -236,8 +239,8 @@ export default function App() {
       return [
         {
           id: res.matchedClusterId,
-          title: 'Emerging Localized Service Bottleneck',
-          titleHi: 'उभरती हुई स्थानीय सेवा समस्या',
+          title: res.title || 'Emerging Localized Service Bottleneck',
+          titleHi: res.titleHi || 'उभरती हुई स्थानीय सेवा समस्या',
           department: res.department,
           departmentHi: res.department,
           district: res.district,
@@ -250,9 +253,9 @@ export default function App() {
           severity: 'high',
           languages: [res.language],
           rootCause: res.rootCause,
-          rootCauseHi: res.rootCause,
+          rootCauseHi: res.rootCauseHi || res.rootCause,
           preventiveAction: res.preventiveAction,
-          preventiveActionHi: res.preventiveAction,
+          preventiveActionHi: res.preventiveActionHi || res.preventiveAction,
           expectedImpact: 'Early intervention prevents repeat escalation',
           expectedImpactHi: 'प्रारंभिक कार्रवाई से दोहराव रुकेगा',
           status: 'Recommended',
