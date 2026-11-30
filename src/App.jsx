@@ -192,6 +192,24 @@ export default function App() {
     })
   }, [clusters])
 
+  const problemCounts = useMemo(() => {
+    const byDistrict =
+      selectedDistrict === 'All'
+        ? clusters
+        : clusters.filter(
+            (c) => c.district.toLowerCase() === selectedDistrict.toLowerCase()
+          )
+    const counts = { All: byDistrict.length }
+    for (const p of PROBLEM_CATEGORIES) {
+      if (p.id === 'All') continue
+      counts[p.id] = byDistrict.filter((c) => {
+        const haystack = `${c.title} ${c.department} ${c.rootCause}`.toLowerCase()
+        return p.keys.some((k) => haystack.includes(k))
+      }).length
+    }
+    return counts
+  }, [clusters, selectedDistrict])
+
   const filteredClusters = useMemo(() => {
     const byDistrict =
       selectedDistrict === 'All'
@@ -770,6 +788,12 @@ export default function App() {
                 placeholder={t.analyzerPlaceholder}
                 value={grievanceText}
                 onChange={(e) => setGrievanceText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    handleAnalyze()
+                  }
+                }}
               />
               {grievanceText && (
                 <button
@@ -887,8 +911,8 @@ export default function App() {
             <div className="panel-title" style={{ marginBottom: 4 }}>
               <span>
                 {lang === 'hi'
-                  ? 'मध्य प्रदेश समस्या खोजक (सभी समस्याएं और जिले)'
-                  : 'Madhya Pradesh Problem Finder (All Issues & Districts)'}
+                  ? 'शिकायत श्रेणी फ़िल्टर'
+                  : 'Grievance Category Filter'}
                 {selectedDistrict !== 'All' ? ` — ${selectedDistrict}` : ''}
               </span>
             </div>
@@ -920,7 +944,7 @@ export default function App() {
                       : undefined
                   }
                 >
-                  {lang === 'hi' ? p.labelHi : p.label}
+                  {lang === 'hi' ? p.labelHi : p.label} ({problemCounts[p.id] ?? 0})
                 </button>
               )
             })}

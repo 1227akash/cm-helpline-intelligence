@@ -111,8 +111,8 @@ h1, h2, h3, .font-display {
 }
 
 .mp-bg-logo {
-  width: min(74vw, 520px);
-  height: min(74vw, 520px);
+  width: min(84vw, 640px);
+  height: min(84vw, 640px);
   object-fit: contain;
   opacity: 0.22;
   filter: grayscale(100%) invert(1);
