@@ -43,6 +43,7 @@ export default function MPInteractiveMap({
   // Mouse Wheel Zoom
   const handleWheel = (e) => {
     e.preventDefault()
+    e.stopPropagation()
     const delta = e.deltaY * -0.002
     setZoomLevel((prev) => Math.min(Math.max(prev + delta, 0.75), 2.5))
   }
