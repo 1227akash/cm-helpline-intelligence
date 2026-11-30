@@ -1127,8 +1127,8 @@ export default function App() {
                             ? 'दोहराव शिकायतें छुपाएं'
                             : 'Hide Repeat Complaints'
                           : lang === 'hi'
-                            ? `दोहराव शिकायतें देखें (${c.repeatCount} में से ${c.sampleComplaints.length} उदाहरण)`
-                            : `View Repeat Complaints (${c.sampleComplaints.length} of ${c.repeatCount} samples)`}
+                            ? `दोहराव शिकायतें देखें (${c.sampleComplaints.length}/${c.repeatCount})`
+                            : `View Repeat Complaints (${c.sampleComplaints.length}/${c.repeatCount})`}
                       </button>
                     ) : (
                       <span />

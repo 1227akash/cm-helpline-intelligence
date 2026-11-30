@@ -85,6 +85,38 @@ export default function ClusterTrendChart({ cluster, lang }) {
       </div>
 
       <div style={{ position: 'relative', width: '100%' }}>
+        {/* Smoothly animated floating popup at the active point */}
+        <div
+          style={{
+            position: 'absolute',
+            left: `${(active.x / width) * 100}%`,
+            top: `${(active.y / height) * 100}%`,
+            transform:
+              activeIdx >= 9
+                ? 'translate(calc(-100% - 10px), -50%)'
+                : 'translate(12px, -50%)',
+            padding: '6px 10px',
+            borderRadius: 10,
+            background: 'var(--card)',
+            border: '1px solid var(--card-border)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.16)',
+            pointerEvents: 'none',
+            zIndex: 5,
+            whiteSpace: 'nowrap',
+            transition:
+              'left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease',
+          }}
+        >
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>
+            {active.week}
+          </div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)' }}>
+            {lang === 'hi' ? 'शिकायतें:' : 'Complaints:'} {active.count}
+          </div>
+        </div>
+
         <svg
           viewBox={`0 0 ${width} ${height}`}
           style={{ width: '100%', height: 'auto', display: 'block', touchAction: 'pan-y', cursor: 'crosshair' }}
