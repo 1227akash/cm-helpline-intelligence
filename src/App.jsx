@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import LiquidGlassButton, { LiquidGlassFilter } from './components/LiquidGlassButton'
 import MPInteractiveMap from './components/MPInteractiveMap'
+import ClusterTrendChart from './components/ClusterTrendChart'
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from './data/grievances'
 import { analyzeGrievance } from './utils/analyzer'
 
@@ -131,6 +132,8 @@ export default function App() {
   const [contactOpen, setContactOpen] = useState(false)
   const [showAllClusters, setShowAllClusters] = useState(false)
   const [expandedClusterId, setExpandedClusterId] = useState(null)
+  const [trendClusterId, setTrendClusterId] = useState(null)
+  const [clusterIdQuery, setClusterIdQuery] = useState('')
 
   const t = UI_TEXT[lang]
 
@@ -184,16 +187,19 @@ export default function App() {
             (c) => c.district.toLowerCase() === selectedDistrict.toLowerCase()
           )
     const q = searchQuery.trim().toLowerCase()
-    if (!q) return byDistrict
-    return byDistrict.filter(
-      (c) =>
+    const idQ = clusterIdQuery.trim().toLowerCase()
+    return byDistrict.filter((c) => {
+      const matchesGlobal =
+        !q ||
         c.id.toLowerCase().includes(q) ||
         c.district.toLowerCase().includes(q) ||
         c.department.toLowerCase().includes(q) ||
         c.title.toLowerCase().includes(q) ||
         c.rootCause.toLowerCase().includes(q)
-    )
-  }, [clusters, selectedDistrict, searchQuery])
+      const matchesId = !idQ || c.id.toLowerCase().includes(idQ)
+      return matchesGlobal && matchesId
+    })
+  }, [clusters, selectedDistrict, searchQuery, clusterIdQuery])
 
   const totalRepeats = useMemo(
     () => filteredClusters.reduce((sum, c) => sum + c.repeatCount, 0),
@@ -954,13 +960,62 @@ export default function App() {
               </span>
             </div>
 
-            <LiquidGlassButton
-              style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
-              onClick={exportCSV}
-            >
-              <Download size={14} />
-              <span>{lang === 'hi' ? 'CSV रिपोर्ट डाउनलोड' : 'Export CSV'}</span>
-            </LiquidGlassButton>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  background: 'var(--input-bg)',
+                  border: '1px solid var(--card-border)',
+                }}
+              >
+                <Search size={13} color="var(--muted)" />
+                <input
+                  type="text"
+                  value={clusterIdQuery}
+                  onChange={(e) => setClusterIdQuery(e.target.value)}
+                  placeholder={lang === 'hi' ? 'ID खोजें (जैसे 101 या RC-101)' : 'Search ID (e.g. 101 or RC-101)'}
+                  aria-label="Search cluster by ID"
+                  style={{
+                    width: 175,
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--text)',
+                    fontSize: 12.5,
+                    outline: 'none',
+                    fontFamily: 'inherit',
+                  }}
+                />
+                {clusterIdQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear ID search"
+                    onClick={() => setClusterIdQuery('')}
+                    style={{
+                      border: 'none',
+                      background: 'transparent',
+                      color: 'var(--muted)',
+                      cursor: 'pointer',
+                      fontSize: 12,
+                      padding: 0,
+                    }}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              <LiquidGlassButton
+                style={{ padding: '9px 14px', fontSize: 12.5, whiteSpace: 'nowrap' }}
+                onClick={exportCSV}
+              >
+                <Download size={14} />
+                <span>{lang === 'hi' ? 'CSV रिपोर्ट डाउनलोड' : 'Export CSV'}</span>
+              </LiquidGlassButton>
+            </div>
           </div>
 
           <div className="cluster-list">
@@ -1056,49 +1111,74 @@ export default function App() {
                   </div>
                 </div>
 
-                {c.sampleComplaints && c.sampleComplaints.length > 0 && (
-                  <div style={{ marginTop: 12 }}>
+                <div style={{ marginTop: 12 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    {c.sampleComplaints && c.sampleComplaints.length > 0 ? (
+                      <button
+                        type="button"
+                        className="sample-chip"
+                        aria-expanded={expandedClusterId === c.id}
+                        onClick={() =>
+                          setExpandedClusterId((prev) => (prev === c.id ? null : c.id))
+                        }
+                      >
+                        {expandedClusterId === c.id
+                          ? lang === 'hi'
+                            ? 'दोहराव शिकायतें छुपाएं'
+                            : 'Hide Repeat Complaints'
+                          : lang === 'hi'
+                            ? `दोहराव शिकायतें देखें (${c.repeatCount} में से ${c.sampleComplaints.length} उदाहरण)`
+                            : `View Repeat Complaints (${c.sampleComplaints.length} of ${c.repeatCount} samples)`}
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+
                     <button
                       type="button"
                       className="sample-chip"
-                      aria-expanded={expandedClusterId === c.id}
+                      aria-expanded={trendClusterId === c.id}
                       onClick={() =>
-                        setExpandedClusterId((prev) => (prev === c.id ? null : c.id))
+                        setTrendClusterId((prev) => (prev === c.id ? null : c.id))
                       }
                     >
-                      {expandedClusterId === c.id
+                      {trendClusterId === c.id
                         ? lang === 'hi'
-                          ? 'दोहराव शिकायतें छुपाएं'
-                          : 'Hide Repeat Complaints'
+                          ? 'कम दिखाएं'
+                          : 'Show Less'
                         : lang === 'hi'
-                          ? `दोहराव शिकायतें देखें (${c.repeatCount} में से ${c.sampleComplaints.length} उदाहरण)`
-                          : `View Repeat Complaints (${c.sampleComplaints.length} of ${c.repeatCount} samples)`}
+                          ? 'अधिक देखें (12-सप्ताह ग्राफ)'
+                          : 'Show More (12-Week Trend)'}
                     </button>
-
-                    {expandedClusterId === c.id && (
-                      <div
-                        style={{
-                          marginTop: 10,
-                          padding: '10px 14px',
-                          borderRadius: 12,
-                          background: 'var(--card)',
-                          border: '1px solid var(--card-border)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 6,
-                          fontSize: 12.5,
-                          color: 'var(--muted)',
-                        }}
-                      >
-                        {c.sampleComplaints.map((msg, i) => (
-                          <div key={i} style={{ paddingLeft: 8, borderLeft: '2px solid var(--accent)' }}>
-                            {msg}
-                          </div>
-                        ))}
-                      </div>
-                    )}
                   </div>
-                )}
+
+                  {expandedClusterId === c.id && c.sampleComplaints && c.sampleComplaints.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: '10px 14px',
+                        borderRadius: 12,
+                        background: 'var(--card)',
+                        border: '1px solid var(--card-border)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6,
+                        fontSize: 12.5,
+                        color: 'var(--muted)',
+                      }}
+                    >
+                      {c.sampleComplaints.map((msg, i) => (
+                        <div key={i} style={{ paddingLeft: 8, borderLeft: '2px solid var(--accent)' }}>
+                          {msg}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {trendClusterId === c.id && (
+                    <ClusterTrendChart cluster={c} lang={lang} />
+                  )}
+                </div>
               </div>
             ))}
           </div>
