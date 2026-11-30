@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      glowdots:
-        specifier: ^2.1.0
-        version: 2.1.0(react@18.3.1)
       lenis:
         specifier: ^1.1.0
         version: 1.3.29(react@18.3.1)
@@ -482,15 +479,6 @@ packages:
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
-
-  glowdots@2.1.0:
-    resolution: {integrity: sha512-mLYRLWiLn90vxL78X+xlKU8ePvH4hmehxc7lalxE2Sy9AgU6f9f2ExnfKEOA3km566cuYwPmPRJkN6h18uzWmw==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      react: '>=17'
-    peerDependenciesMeta:
-      react:
-        optional: true
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -988,10 +976,6 @@ snapshots:
     optional: true
 
   gensync@1.0.0-beta.2: {}
-
-  glowdots@2.1.0(react@18.3.1):
-    optionalDependencies:
-      react: 18.3.1
 
   js-tokens@4.0.0: {}
 
