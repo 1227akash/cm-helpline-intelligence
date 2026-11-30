@@ -151,6 +151,10 @@ export default function App() {
   const t = UI_TEXT[lang]
 
   useEffect(() => {
+    setSelectedProblem('All')
+  }, [selectedDistrict])
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     document.body.setAttribute('data-theme', theme)
   }, [theme])

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg3d" cx="32%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="48%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </radialGradient>
+    <linearGradient id="rim3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25"/>
+    </linearGradient>
+    <filter id="shadow3d" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#bg3d)" stroke="url(#rim3d)" stroke-width="2.5" filter="url(#shadow3d)"/>
+  <ellipse cx="26" cy="18" rx="14" ry="7" fill="#ffffff" opacity="0.24" transform="rotate(-18 26 18)"/>
+  <text x="32" y="39" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="21" fill="#ffffff" letter-spacing="-0.5">181</text>
+</svg>
