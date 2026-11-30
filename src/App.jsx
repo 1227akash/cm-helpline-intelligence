@@ -22,7 +22,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import LiquidGlassButton, { LiquidGlassFilter } from './components/LiquidGlassButton'
-import MPInteractiveMap from './components/MPInteractiveMap'
+const MPInteractiveMap = lazy(() => import('./components/MPInteractiveMap'))
 const ClusterTrendChart = lazy(() => import('./components/ClusterTrendChart'))
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from './data/grievances'
 import { analyzeGrievance, sanitizeCsvCell } from './utils/analyzer'
@@ -956,13 +956,15 @@ export default function App() {
         </section>
 
         {/* DEDICATED SEPARATE MP MAP INTELLIGENCE SECTION */}
-        <MPInteractiveMap
-          districts={liveDistricts}
-          clusters={clusters}
-          selectedDistrict={selectedDistrict}
-          onSelectDistrict={setSelectedDistrict}
-          lang={lang}
-        />
+        <Suspense fallback={<div className="panel" style={{ marginBottom: 30, padding: 24, textAlign: 'center', color: 'var(--muted)' }}>Loading MP Map...</div>}>
+          <MPInteractiveMap
+            districts={liveDistricts}
+            clusters={clusters}
+            selectedDistrict={selectedDistrict}
+            onSelectDistrict={setSelectedDistrict}
+            lang={lang}
+          />
+        </Suspense>
 
         <section id="clusters-section" className="panel" style={{ marginBottom: 30 }}>
           <div className="panel-header">
