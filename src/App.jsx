@@ -27,6 +27,18 @@ const ClusterTrendChart = lazy(() => import('./components/ClusterTrendChart'))
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from './data/grievances'
 import { analyzeGrievance, sanitizeCsvCell } from './utils/analyzer'
 
+const PROBLEM_CATEGORIES = [
+  { id: 'All', label: 'All problems', labelHi: 'सभी समस्याएं', keys: [] },
+  { id: 'water', label: 'Drinking water', labelHi: 'पेयजल', keys: ['water', 'pipeline', 'handpump', 'borewell', 'tanker', 'nal', 'phe'] },
+  { id: 'power', label: 'Power & transformers', labelHi: 'बिजली व ट्रांसफार्मर', keys: ['transformer', 'voltage', 'power', 'feeder', 'bijli', 'energy'] },
+  { id: 'ration', label: 'PDS Ration', labelHi: 'राशन व e-KYC', keys: ['ration', 'kyc', 'biometric', 'fps', 'food'] },
+  { id: 'roads', label: 'Roads & drainage', labelHi: 'सड़क व नाली', keys: ['road', 'pothole', 'drain', 'siltation', 'waterlogging', 'paver'] },
+  { id: 'lights', label: 'Streetlights', labelHi: 'स्ट्रीट लाइट', keys: ['streetlight', 'light'] },
+  { id: 'sanitation', label: 'Sanitation', labelHi: 'स्वच्छता व सीवर', keys: ['sewer', 'garbage', 'sanitation', 'dust', 'sweeping', 'cattle'] },
+  { id: 'health', label: 'Public health', labelHi: 'स्वास्थ्य सेवा', keys: ['doctor', 'hospital', 'phc', 'opd', 'health'] },
+  { id: 'certs', label: 'Certificates & Revenue', labelHi: 'प्रमाण-पत्र व राजस्व', keys: ['certificate', 'caste', 'income', 'birth', 'khasra', 'land', 'tax', 'scholarship', 'awas'] },
+]
+
 const SAMPLE_INPUTS = [
   'कोलार रोड वार्ड 14 भोपाल में 4 दिन से ट्रांसफार्मर ओवरलोड होकर बार-बार ट्रिप हो रहा है। मेरा नंबर 9826012345 है।',
   'Water pipeline leak near Vijay Nagar Square Indore, very low pressure for 5 days.',
@@ -118,6 +130,7 @@ const UI_TEXT = {
 export default function App() {
   const [clusters, setClusters] = useState(INITIAL_CLUSTERS)
   const [selectedDistrict, setSelectedDistrict] = useState('All')
+  const [selectedProblem, setSelectedProblem] = useState('All')
   const [grievanceText, setGrievanceText] = useState('')
   const [analysis, setAnalysis] = useState(null)
   const [lang, setLang] = useState('en')
@@ -188,6 +201,7 @@ export default function App() {
           )
     const q = searchQuery.trim().toLowerCase()
     const idQ = clusterIdQuery.trim().toLowerCase()
+    const probCat = PROBLEM_CATEGORIES.find((p) => p.id === selectedProblem)
     return byDistrict.filter((c) => {
       const matchesGlobal =
         !q ||
@@ -197,9 +211,14 @@ export default function App() {
         c.title.toLowerCase().includes(q) ||
         c.rootCause.toLowerCase().includes(q)
       const matchesId = !idQ || c.id.toLowerCase().includes(idQ)
-      return matchesGlobal && matchesId
+      const haystack = `${c.title} ${c.department} ${c.rootCause}`.toLowerCase()
+      const matchesProblem =
+        !probCat ||
+        probCat.id === 'All' ||
+        probCat.keys.some((k) => haystack.includes(k))
+      return matchesGlobal && matchesId && matchesProblem
     })
-  }, [clusters, selectedDistrict, searchQuery, clusterIdQuery])
+  }, [clusters, selectedDistrict, searchQuery, clusterIdQuery, selectedProblem])
 
   const totalRepeats = useMemo(
     () => filteredClusters.reduce((sum, c) => sum + c.repeatCount, 0),
@@ -415,6 +434,7 @@ export default function App() {
               onClick={() => {
                 setResetSpins((s) => s + 1)
                 setSelectedDistrict('All')
+                setSelectedProblem('All')
                 setSearchQuery('')
                 setAnalysis(null)
               }}
@@ -859,6 +879,51 @@ export default function App() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="panel" style={{ marginBottom: 30, padding: '18px 22px' }}>
+          <div style={{ marginBottom: 12 }}>
+            <div className="panel-title" style={{ marginBottom: 4 }}>
+              <span>
+                {lang === 'hi'
+                  ? 'मध्य प्रदेश समस्या खोजक (सभी समस्याएं और जिले)'
+                  : 'Madhya Pradesh Problem Finder (All Issues & Districts)'}
+                {selectedDistrict !== 'All' ? ` — ${selectedDistrict}` : ''}
+              </span>
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+              {lang === 'hi'
+                ? 'किसी भी समस्या श्रेणी को चुनें — उससे जुड़ा सभी डेटा नीचे और डैशबोर्ड में तुरंत फ़िल्टर हो जाएगा।'
+                : 'Pick any problem type to inspect recurring issues across all districts or the selected district.'}
+            </div>
+          </div>
+
+          <div className="chip-row" style={{ marginBottom: 0 }}>
+            {PROBLEM_CATEGORIES.map((p) => {
+              const active = selectedProblem === p.id
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="sample-chip"
+                  aria-pressed={active}
+                  onClick={() => setSelectedProblem(p.id)}
+                  style={
+                    active
+                      ? {
+                          background: 'var(--text)',
+                          color: 'var(--bg)',
+                          borderColor: 'var(--text)',
+                          fontWeight: 700,
+                        }
+                      : undefined
+                  }
+                >
+                  {lang === 'hi' ? p.labelHi : p.label}
+                </button>
+              )
+            })}
           </div>
         </section>
 
