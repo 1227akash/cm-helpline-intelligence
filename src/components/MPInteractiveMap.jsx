@@ -25,12 +25,13 @@ export default function MPInteractiveMap({
   const [hoveredDistrict, setHoveredDistrict] = useState(null)
   const [zoomLevel, setZoomLevel] = useState(1)
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
 
   const mapAreaRef = useRef(null)
   const touchStartDistRef = useRef(null)
   const startZoomRef = useRef(1)
   const dragStartRef = useRef(null)
-  const isDraggingRef = useRef(false)
+  const didDragRef = useRef(false)
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 2.5))
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.75))
@@ -46,23 +47,48 @@ export default function MPInteractiveMap({
     setZoomLevel((prev) => Math.min(Math.max(prev + delta, 0.75), 2.5))
   }
 
+  // Mouse Click & Drag Pan
+  const handleMouseDown = (e) => {
+    if (e.button !== 0) return
+    dragStartRef.current = {
+      x: e.clientX - panOffset.x,
+      y: e.clientY - panOffset.y,
+    }
+    didDragRef.current = false
+    setIsDragging(true)
+  }
+
+  const handleMouseMove = (e) => {
+    if (!isDragging || !dragStartRef.current) return
+    const nextX = e.clientX - dragStartRef.current.x
+    const nextY = e.clientY - dragStartRef.current.y
+    if (Math.abs(nextX - panOffset.x) > 3 || Math.abs(nextY - panOffset.y) > 3) {
+      didDragRef.current = true
+    }
+    setPanOffset({ x: nextX, y: nextY })
+  }
+
+  const handleMouseUp = () => {
+    setIsDragging(false)
+    dragStartRef.current = null
+  }
+
   // Touch Pinch-to-Zoom & Drag Pan
   const handleTouchStart = (e) => {
     if (e.touches.length === 2) {
-      // Pinch gesture
       const dist = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       )
       touchStartDistRef.current = dist
       startZoomRef.current = zoomLevel
-    } else if (e.touches.length === 1 && zoomLevel > 1) {
-      // Pan gesture when zoomed
+    } else if (e.touches.length === 1) {
       dragStartRef.current = {
         x: e.touches[0].clientX - panOffset.x,
         y: e.touches[0].clientY - panOffset.y,
       }
-      isDraggingRef.current = true
+      didDragRef.current = false
+      setIsDragging(true)
     }
   }
 
@@ -75,7 +101,8 @@ export default function MPInteractiveMap({
       const factor = currentDist / touchStartDistRef.current
       const newZoom = Math.min(Math.max(startZoomRef.current * factor, 0.75), 2.5)
       setZoomLevel(newZoom)
-    } else if (e.touches.length === 1 && isDraggingRef.current && dragStartRef.current) {
+    } else if (e.touches.length === 1 && isDragging && dragStartRef.current) {
+      didDragRef.current = true
       setPanOffset({
         x: e.touches[0].clientX - dragStartRef.current.x,
         y: e.touches[0].clientY - dragStartRef.current.y,
@@ -85,7 +112,7 @@ export default function MPInteractiveMap({
 
   const handleTouchEnd = () => {
     touchStartDistRef.current = null
-    isDraggingRef.current = false
+    setIsDragging(false)
     dragStartRef.current = null
   }
 
@@ -112,7 +139,8 @@ export default function MPInteractiveMap({
     }
   }
 
-  const activeHover = hoveredDistrict ? getDistrictData(hoveredDistrict) : null
+  const activeDistrictName = hoveredDistrict || (selectedDistrict !== 'All' ? selectedDistrict : null)
+  const activeDetail = activeDistrictName ? getDistrictData(activeDistrictName) : null
 
   return (
     <section id="mp-map-dedicated-section" className="panel" style={{ marginBottom: 30, padding: '14px 18px' }}>
@@ -214,10 +242,14 @@ export default function MPInteractiveMap({
         </div>
       </div>
 
-      {/* Interactive Touch/Pinch Area Container */}
+      {/* Interactive Mouse & Touch Area Container */}
       <div
         ref={mapAreaRef}
         className="map-canvas-wrapper"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -234,7 +266,7 @@ export default function MPInteractiveMap({
           justifyContent: 'center',
           touchAction: 'none',
           userSelect: 'none',
-          cursor: zoomLevel > 1 ? 'grab' : 'default',
+          cursor: isDragging ? 'grabbing' : 'grab',
         }}
       >
         {/* Zoomable Container with combined Scale & Pan */}
@@ -245,9 +277,9 @@ export default function MPInteractiveMap({
             maxWidth: 420,
             aspectRatio: '408 / 312',
             margin: '0 auto',
-            transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomLevel})`,
+            transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
             transformOrigin: 'center center',
-            transition: isDraggingRef.current ? 'none' : 'transform 0.15s ease-out',
+            transition: isDragging ? 'none' : 'transform 0.15s ease-out',
           }}
         >
           {/* Subtle Classic Gray Map Silhouette */}
@@ -256,6 +288,7 @@ export default function MPInteractiveMap({
             alt="Madhya Pradesh Map Silhouette"
             loading="lazy"
             decoding="async"
+            draggable={false}
             style={{
               width: '100%',
               height: '100%',
@@ -287,6 +320,7 @@ export default function MPInteractiveMap({
                 aria-label={`District ${d.name}`}
                 onClick={(e) => {
                   e.stopPropagation()
+                  if (didDragRef.current) return
                   onSelectDistrict(selectedDistrict === d.name ? 'All' : d.name)
                 }}
                 onKeyDown={(e) => {
@@ -303,6 +337,7 @@ export default function MPInteractiveMap({
                   left: `${loc.x}%`,
                   top: `${loc.y}%`,
                   transform: 'translate(-50%, -50%)',
+                  padding: 6,
                   cursor: 'pointer',
                   zIndex: isHovered || isSelected ? 30 : 20,
                   outline: 'none',
@@ -341,6 +376,7 @@ export default function MPInteractiveMap({
                     boxShadow: `0 0 10px 2px ${haloColor}`,
                     transition: 'all 0.2s ease',
                     display: 'block',
+                    pointerEvents: 'none',
                   }}
                 />
 
@@ -365,72 +401,64 @@ export default function MPInteractiveMap({
             )
           })}
         </div>
+      </div>
 
-        {/* Floating Graphic Hover Card */}
-        {activeHover && activeHover.meta && (
-          <div
-            className="map-hover-card"
-            style={{
-              position: 'absolute',
-              bottom: 10,
-              left: 12,
-              right: 12,
-              maxWidth: 480,
-              margin: '0 auto',
-              background: 'var(--panel)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid var(--accent)',
-              borderRadius: 10,
-              padding: '10px 14px',
-              boxShadow: '0 10px 25px rgba(0,0,0,0.18)',
-              animation: 'fadeIn 0.15s ease-in-out',
-              zIndex: 40,
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <strong style={{ fontSize: 14 }}>
-                  {lang === 'hi' ? activeHover.meta.nameHi : activeHover.meta.name}
-                </strong>
-                <span className={`badge ${activeHover.meta.risk}`} style={{ fontSize: 10, padding: '2px 6px' }}>
-                  {activeHover.meta.repeatRate}% {lang === 'hi' ? 'दोहराव' : 'Repeats'}
-                </span>
-              </div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#000000' }}>
-                🛡️ -68% {lang === 'hi' ? 'रोकथाम' : 'Prevented'}
+      {/* Non-Overlapping District Detail Card Below Map (Shows on Hover or Click) */}
+      {activeDetail && activeDetail.meta && (
+        <div
+          className="map-hover-card"
+          style={{
+            marginTop: 12,
+            background: 'var(--card-inner)',
+            border: '1px solid var(--card-border)',
+            borderRadius: 12,
+            padding: '12px 16px',
+            animation: 'fadeIn 0.15s ease-in-out',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <strong style={{ fontSize: 14 }}>
+                {lang === 'hi' ? activeDetail.meta.nameHi : activeDetail.meta.name}
+              </strong>
+              <span className={`badge ${activeDetail.meta.risk}`} style={{ fontSize: 10, padding: '2px 6px' }}>
+                {activeDetail.meta.repeatRate}% {lang === 'hi' ? 'दोहराव' : 'Repeats'}
               </span>
             </div>
+            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>
+              🛡️ -68% {lang === 'hi' ? 'रोकथाम' : 'Prevented'}
+            </span>
+          </div>
 
-            {/* Graphic Bar */}
-            <div style={{ background: 'rgba(0,0,0,0.04)', borderRadius: 6, padding: '6px 10px', marginBottom: 6 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-                <span>{lang === 'hi' ? 'निवारक प्रभाव:' : 'Preventive Impact:'}</span>
-                <strong style={{ color: '#000000' }}>
-                  {activeHover.preventedEstimate} {lang === 'hi' ? 'शिकायतें रुकेंगी' : 'Escalations Stopped'}
-                </strong>
+          {/* Graphic Bar */}
+          <div style={{ background: 'rgba(148, 163, 184, 0.1)', borderRadius: 6, padding: '6px 10px', marginBottom: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
+              <span>{lang === 'hi' ? 'निवारक प्रभाव:' : 'Preventive Impact:'}</span>
+              <strong style={{ color: 'var(--text)' }}>
+                {activeDetail.preventedEstimate} {lang === 'hi' ? 'शिकायतें रुकेंगी' : 'Escalations Stopped'}
+              </strong>
+            </div>
+            <div style={{ height: 8, background: 'rgba(148, 163, 184, 0.18)', borderRadius: 999, overflow: 'hidden', display: 'flex' }}>
+              <div style={{ width: '68%', background: 'linear-gradient(90deg, #475569 0%, rgba(100, 116, 139, 0.8) 65%, rgba(148, 163, 184, 0.4) 100%)', borderRadius: 999 }} />
+              <div style={{ width: '32%', background: 'rgba(148, 163, 184, 0.35)' }} />
+            </div>
+          </div>
+
+          {/* Root Cause & Preventive Action */}
+          {activeDetail.topCluster && (
+            <div style={{ fontSize: 11, lineHeight: 1.4 }}>
+              <div style={{ color: 'var(--muted)', marginBottom: 2 }}>
+                <strong style={{ color: 'var(--text)', fontWeight: 800 }}>{lang === 'hi' ? 'जड़ (Problem - Root Cause): ' : 'Problem (Root Cause): '}</strong>
+                {lang === 'hi' ? activeDetail.topCluster.rootCauseHi : activeDetail.topCluster.rootCause}
               </div>
-              <div style={{ height: 8, background: 'rgba(0,0,0,0.08)', borderRadius: 999, overflow: 'hidden', display: 'flex' }}>
-                <div style={{ width: '68%', background: 'linear-gradient(90deg, #000000 0%, rgba(17, 24, 39, 0.78) 65%, rgba(17, 24, 39, 0.35) 100%)', borderRadius: 999 }} />
-                <div style={{ width: '32%', background: 'rgba(107, 114, 128, 0.35)' }} />
+              <div style={{ color: 'var(--text)', fontWeight: 700 }}>
+                <strong style={{ fontWeight: 800 }}>{lang === 'hi' ? 'उपाय (Solution - Preventive Action): ' : 'Solution (Preventive Action): '}</strong>
+                {lang === 'hi' ? activeDetail.topCluster.preventiveActionHi : activeDetail.topCluster.preventiveAction}
               </div>
             </div>
-
-            {/* Root Cause & Preventive Action */}
-            {activeHover.topCluster && (
-              <div style={{ fontSize: 11, lineHeight: 1.4 }}>
-                <div style={{ color: 'var(--muted)', marginBottom: 2 }}>
-                  <strong style={{ color: '#000000', fontWeight: 800 }}>{lang === 'hi' ? 'जड़ (Problem - Root Cause): ' : 'Problem (Root Cause): '}</strong>
-                  {lang === 'hi' ? activeHover.topCluster.rootCauseHi : activeHover.topCluster.rootCause}
-                </div>
-                <div style={{ color: '#000000', fontWeight: 700 }}>
-                  <strong style={{ color: '#000000', fontWeight: 800 }}>{lang === 'hi' ? 'उपाय (Solution - Preventive Action): ' : 'Solution (Preventive Action): '}</strong>
-                  {lang === 'hi' ? activeHover.topCluster.preventiveActionHi : activeHover.topCluster.preventiveAction}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <style>{`
         @keyframes mapPulse {
