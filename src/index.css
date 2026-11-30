@@ -473,9 +473,12 @@ textarea.grievance-input:focus {
   transition: border-color 0.2s, color 0.2s;
 }
 
-.sample-chip:hover {
-  border-color: var(--accent);
-  color: #fff;
+@media (hover: hover) {
+  .sample-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
 }
 
 .topbar,

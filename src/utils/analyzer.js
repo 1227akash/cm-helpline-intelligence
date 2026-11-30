@@ -62,6 +62,26 @@ const RULES = [
   },
 ];
 
+const DISTRICT_KEYWORDS = [
+  { name: 'Bhopal', keys: ['bhopal', 'भोपाल', 'kolar', 'कोलार'] },
+  { name: 'Indore', keys: ['indore', 'इंदौर', 'vijay nagar', 'विजय नगर'] },
+  { name: 'Jabalpur', keys: ['jabalpur', 'जबलपुर', 'patan', 'पाटन'] },
+  { name: 'Gwalior', keys: ['gwalior', 'ग्वालियर', 'lashkar', 'लश्कर'] },
+  { name: 'Rewa', keys: ['rewa', 'रीवा', 'mauganj', 'मऊगंज'] },
+  { name: 'Ujjain', keys: ['ujjain', 'उज्जैन', 'freeganj', 'फ्रीगंज'] },
+  { name: 'Sagar', keys: ['sagar', 'सागर', 'bina', 'बीना'] },
+  { name: 'Satna', keys: ['satna', 'सतना', 'maihar', 'मैहर'] },
+];
+
+function detectDistrict(lowerText) {
+  for (const d of DISTRICT_KEYWORDS) {
+    if (d.keys.some((k) => lowerText.includes(k))) {
+      return d.name;
+    }
+  }
+  return null;
+}
+
 export function analyzeGrievance(rawText, enableRedaction = true) {
   const cleaned = enableRedaction ? redactPII(rawText) : rawText;
   const lower = cleaned.toLowerCase();
@@ -79,13 +99,15 @@ export function analyzeGrievance(rawText, enableRedaction = true) {
     }
   }
 
+  const explicitDistrict = detectDistrict(lower);
+
   if (bestMatch && bestScore > 0) {
     return {
       cleanedText: cleaned,
       language,
       matchedClusterId: bestMatch.clusterId,
       department: bestMatch.department,
-      district: bestMatch.district,
+      district: explicitDistrict || bestMatch.district,
       rootCause: bestMatch.rootCause,
       rootCauseHi: bestMatch.rootCauseHi,
       preventiveAction: bestMatch.preventiveAction,
@@ -100,7 +122,7 @@ export function analyzeGrievance(rawText, enableRedaction = true) {
     language,
     matchedClusterId: `RC-${Math.floor(200 + Math.random() * 80)}`,
     department: 'General Administration',
-    district: 'Bhopal',
+    district: explicitDistrict || 'Bhopal',
     rootCause: 'Emerging localized service-delivery bottleneck detected via semantic clustering.',
     rootCauseHi: 'सिमेंटिक क्लस्टरिंग द्वारा स्थानीय सेवा-वितरण में उभरती हुई समस्या पहचानी गई।',
     preventiveAction: 'Assign field verification officer & monitor 7-day repeat velocity.',

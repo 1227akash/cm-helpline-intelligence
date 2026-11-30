@@ -130,6 +130,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [contactOpen, setContactOpen] = useState(false)
   const [showAllClusters, setShowAllClusters] = useState(false)
+  const [expandedClusterId, setExpandedClusterId] = useState(null)
 
   const t = UI_TEXT[lang]
 
@@ -216,13 +217,17 @@ export default function App() {
     setAnalysis(res)
 
     setClusters((prev) => {
-      const idx = prev.findIndex((c) => c.id === res.matchedClusterId)
+      const idx = prev.findIndex(
+        (c) =>
+          c.id === res.matchedClusterId &&
+          c.district.toLowerCase() === res.district.toLowerCase()
+      )
       if (idx !== -1) {
         const updated = [...prev]
         updated[idx] = {
           ...updated[idx],
           repeatCount: updated[idx].repeatCount + 1,
-          sampleComplaints: [res.cleanedText, ...updated[idx].sampleComplaints.slice(0, 2)],
+          sampleComplaints: [res.cleanedText, ...updated[idx].sampleComplaints],
         }
         return updated
       }
@@ -1044,6 +1049,50 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                {c.sampleComplaints && c.sampleComplaints.length > 0 && (
+                  <div style={{ marginTop: 12 }}>
+                    <button
+                      type="button"
+                      className="sample-chip"
+                      aria-expanded={expandedClusterId === c.id}
+                      onClick={() =>
+                        setExpandedClusterId((prev) => (prev === c.id ? null : c.id))
+                      }
+                    >
+                      {expandedClusterId === c.id
+                        ? lang === 'hi'
+                          ? 'दोहराव शिकायतें छुपाएं'
+                          : 'Hide Repeat Complaints'
+                        : lang === 'hi'
+                          ? `दोहराव शिकायतें देखें (${c.repeatCount} में से ${c.sampleComplaints.length} उदाहरण)`
+                          : `View Repeat Complaints (${c.sampleComplaints.length} of ${c.repeatCount} samples)`}
+                    </button>
+
+                    {expandedClusterId === c.id && (
+                      <div
+                        style={{
+                          marginTop: 10,
+                          padding: '10px 14px',
+                          borderRadius: 12,
+                          background: 'var(--card)',
+                          border: '1px solid var(--card-border)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 6,
+                          fontSize: 12.5,
+                          color: 'var(--muted)',
+                        }}
+                      >
+                        {c.sampleComplaints.map((msg, i) => (
+                          <div key={i} style={{ paddingLeft: 8, borderLeft: '2px solid var(--accent)' }}>
+                            {msg}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
