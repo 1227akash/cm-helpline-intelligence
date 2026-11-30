@@ -1061,8 +1061,8 @@ export default function App() {
 
                 <div className="cluster-detail-grid">
                   <div className="detail-box">
-                    <div className="detail-box-label" style={{ color: '#000000', fontWeight: 800 }}>
-                      <MapPin size={13} color="#000000" />
+                    <div className="detail-box-label" style={{ color: 'var(--text)', fontWeight: 800 }}>
+                      <MapPin size={13} color="currentColor" />
                       <span>{lang === 'hi' ? 'कहाँ समस्या है (Where)' : 'Where'}</span>
                     </div>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
@@ -1077,22 +1077,22 @@ export default function App() {
                   </div>
 
                   <div className="detail-box">
-                    <div className="detail-box-label" style={{ color: '#000000', fontWeight: 800 }}>
-                      <AlertTriangle size={13} color="#000000" />
+                    <div className="detail-box-label" style={{ color: 'var(--text)', fontWeight: 800 }}>
+                      <AlertTriangle size={13} color="currentColor" />
                       <span>{lang === 'hi' ? 'समस्या (Problem - Root Cause)' : 'Problem (Root Cause)'}</span>
                     </div>
                     <div>{lang === 'hi' ? c.rootCauseHi : c.rootCause}</div>
                   </div>
 
                   <div className="detail-box">
-                    <div className="detail-box-label" style={{ color: '#000000', fontWeight: 800 }}>
-                      <CheckCircle2 size={13} color="#000000" />
+                    <div className="detail-box-label" style={{ color: 'var(--text)', fontWeight: 800 }}>
+                      <CheckCircle2 size={13} color="currentColor" />
                       <span>{lang === 'hi' ? 'समाधान (Solution - Preventive Action)' : 'Solution (Preventive Action)'}</span>
                     </div>
                     <div style={{ marginBottom: 6 }}>
                       {lang === 'hi' ? c.preventiveActionHi : c.preventiveAction}
                     </div>
-                    <div style={{ fontSize: 12, color: '#000000', fontWeight: 700 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text)', fontWeight: 700 }}>
                       {lang === 'hi' ? c.expectedImpactHi : c.expectedImpact}
                     </div>
                   </div>
