@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { analyzeGrievance, redactPII } from '../src/utils/analyzer.js'
+import { analyzeGrievance, redactPII, sanitizeCsvCell } from '../src/utils/analyzer.js'
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from '../src/data/grievances.js'
 
 test('redactPII masks phone numbers, 12-digit IDs, and emails', () => {
@@ -76,4 +76,16 @@ test('analyzeGrievance matches FIR / Police complaints to Home & Police Departme
   const res = analyzeGrievance('FIR not registered at Ujjain thana for theft', true)
   assert.equal(res.district, 'Ujjain')
   assert.equal(res.department, 'Home & Police Department')
+})
+
+test('Security: sanitizeCsvCell neutralizes spreadsheet formula injection and escapes quotes', () => {
+  assert.equal(sanitizeCsvCell('=CMD("calc")'), `"'=CMD(""calc"")"`)
+  assert.equal(sanitizeCsvCell('+1234'), `"' +1234"`.replace(' ', ''))
+  assert.equal(sanitizeCsvCell('Normal text'), '"Normal text"')
+})
+
+test('analyzeGrievance matches Road / Pothole complaints to Public Works Department (PWD)', () => {
+  const res = analyzeGrievance('Damaged road and potholes in Sagar', true)
+  assert.equal(res.district, 'Sagar')
+  assert.equal(res.department, 'Public Works Department (PWD)')
 })

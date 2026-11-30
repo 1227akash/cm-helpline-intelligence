@@ -119,6 +119,8 @@ export default function ClusterTrendChart({ cluster, lang }) {
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={`12-week complaint trend chart for ${cluster.id}`}
           style={{ width: '100%', height: 'auto', display: 'block', touchAction: 'pan-y', cursor: 'crosshair' }}
           onMouseMove={handlePointer}
           onTouchStart={handlePointer}

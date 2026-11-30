@@ -25,7 +25,7 @@ import LiquidGlassButton, { LiquidGlassFilter } from './components/LiquidGlassBu
 import MPInteractiveMap from './components/MPInteractiveMap'
 const ClusterTrendChart = lazy(() => import('./components/ClusterTrendChart'))
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from './data/grievances'
-import { analyzeGrievance } from './utils/analyzer'
+import { analyzeGrievance, sanitizeCsvCell } from './utils/analyzer'
 
 const SAMPLE_INPUTS = [
   'कोलार रोड वार्ड 14 भोपाल में 4 दिन से ट्रांसफार्मर ओवरलोड होकर बार-बार ट्रिप हो रहा है। मेरा नंबर 9826012345 है।',
@@ -130,6 +130,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [contactOpen, setContactOpen] = useState(false)
   const [showAllClusters, setShowAllClusters] = useState(false)
+  const [showAllImpact, setShowAllImpact] = useState(false)
   const [expandedClusterId, setExpandedClusterId] = useState(null)
   const [trendClusterId, setTrendClusterId] = useState(null)
   const [clusterIdQuery, setClusterIdQuery] = useState('')
@@ -316,22 +317,17 @@ export default function App() {
   }
 
   const exportCSV = () => {
-    const safeCell = (val) => {
-      const s = String(val ?? '')
-      const neutralized = /^[=+\-@]/.test(s) ? `'${s}` : s
-      return `"${neutralized.replace(/"/g, '""')}"`
-    }
     const headers = ['ID', 'District', 'Ward', 'Department', 'Severity', 'Repeats', 'Status', 'Root Cause', 'Preventive Action']
     const rows = filteredClusters.map((c) => [
-      safeCell(c.id),
-      safeCell(c.district),
-      safeCell(c.ward),
-      safeCell(c.department),
-      safeCell(c.severity),
+      sanitizeCsvCell(c.id),
+      sanitizeCsvCell(c.district),
+      sanitizeCsvCell(c.ward),
+      sanitizeCsvCell(c.department),
+      sanitizeCsvCell(c.severity),
       c.repeatCount,
-      safeCell(c.status),
-      safeCell(c.rootCause),
-      safeCell(c.preventiveAction),
+      sanitizeCsvCell(c.status),
+      sanitizeCsvCell(c.rootCause),
+      sanitizeCsvCell(c.preventiveAction),
     ])
     const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
@@ -889,7 +885,7 @@ export default function App() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-            {filteredClusters.map((c) => {
+            {(showAllImpact ? filteredClusters : filteredClusters.slice(0, 6)).map((c) => {
               const before = c.repeatCount
               const after =
                 c.status === 'Verified'
@@ -935,6 +931,25 @@ export default function App() {
               )
             })}
           </div>
+
+          {filteredClusters.length > 6 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
+              <LiquidGlassButton
+                style={{ padding: '10px 24px', fontSize: 13 }}
+                onClick={() => setShowAllImpact((v) => !v)}
+              >
+                <span>
+                  {showAllImpact
+                    ? lang === 'hi'
+                      ? 'कम दिखाएं'
+                      : 'Show Less'
+                    : lang === 'hi'
+                      ? `सभी दिखाएं (${filteredClusters.length - 6} और)`
+                      : `Show All (${filteredClusters.length - 6} more)`}
+                </span>
+              </LiquidGlassButton>
+            </div>
+          )}
         </section>
 
         <section className="panel">

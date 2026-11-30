@@ -1,4 +1,13 @@
 /**
+ * Neutralizes spreadsheet formula injection (=, +, -, @) and escapes quotes for CSV export.
+ */
+export function sanitizeCsvCell(val) {
+  const s = String(val ?? '');
+  const neutralized = /^[=+\-@]/.test(s) ? `'${s}` : s;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
+
+/**
  * Redacts PII (phone numbers, Aadhaar-like 12-digit IDs, emails)
  * to satisfy CM Helpline 181 privacy & governance guardrails.
  */

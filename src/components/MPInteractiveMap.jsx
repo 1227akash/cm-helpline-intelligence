@@ -173,6 +173,7 @@ export default function MPInteractiveMap({
             <button
               type="button"
               onClick={handleZoomIn}
+              aria-label={lang === 'hi' ? 'मैप बड़ा करें' : 'Zoom in map'}
               title={lang === 'hi' ? 'बड़ा करें (Zoom In)' : 'Zoom In'}
               style={{
                 background: 'transparent',
@@ -189,6 +190,7 @@ export default function MPInteractiveMap({
             <button
               type="button"
               onClick={handleZoomOut}
+              aria-label={lang === 'hi' ? 'मैप छोटा करें' : 'Zoom out map'}
               title={lang === 'hi' ? 'छोटा करें (Zoom Out)' : 'Zoom Out'}
               style={{
                 background: 'transparent',
@@ -206,6 +208,7 @@ export default function MPInteractiveMap({
             <button
               type="button"
               onClick={handleResetZoom}
+              aria-label={lang === 'hi' ? 'मैप ज़ूम रीसेट करें' : 'Reset map zoom'}
               title={lang === 'hi' ? 'रीसेट (Reset Zoom)' : 'Reset Zoom'}
               style={{
                 background: 'transparent',
