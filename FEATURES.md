@@ -26,8 +26,13 @@
 
 6. **Root-Cause Clusters & Officer Workflow (with Show All Toggle)**
    - 3-column structured breakdown (**Where**, **Problem (Root Cause)**, **Solution (Preventive Action)**) in Bold Black for high readability.
+   - **Live Cluster ID Search**: Instant filtering by full ID (`RC-101`) or number (`101`) in the section header.
+   - **Interactive 12-Week Complaint Trend (`W1–W12`)**: Lazy-loaded spline chart with hover/touch floating popup per week.
    - Displays 4 clusters by default with a **Show All / Show Less** Liquid Glass button when more than 4 clusters match (hidden when 4 or fewer).
-   - 1-click **Copy Brief** for field officers, **Status Lifecycle** (`Recommended` → `In Progress` → `Verified`), and **CSV Export** (`cm-helpline-181-root-cause-report.csv`).
+   - 1-click **Copy Brief** for field officers, **Status Lifecycle** (`Recommended` → `In Progress` → `Verified`), and **CSV Export** (`cm-helpline-181-root-cause-report.csv`) with formula-injection protection.
+
+7. **Grievance Category Filter (with Live Counts)**
+   - 9 bilingual problem chips (`All problems`, `Drinking water`, `Power & transformers`, `PDS Ration`, `Roads & drainage`, `Streetlights`, `Sanitation`, `Public health`, `Certificates & Revenue`) displaying live issue counts synced to the selected district, auto-resetting to `All problems` when switching districts.
 
 7. **Crystal-Clear Liquid Glass Topbar, Search & Left Navigation Drawer**
    - **Upper-Left 3-Line Menu Button** (rotates 90° smoothly) opening an auto-fit frosted glass side drawer with:
