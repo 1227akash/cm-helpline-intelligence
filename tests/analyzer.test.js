@@ -64,3 +64,16 @@ test('Functional Verification: Status cycle progression works correctly', () => 
   status = order[(order.indexOf(status) + 1) % order.length]
   assert.equal(status, 'Recommended')
 })
+
+test('analyzeGrievance detects explicit district override with accurate department', () => {
+  const res = analyzeGrievance('Water pipeline leak in Bhopal very low pressure', true)
+  assert.equal(res.district, 'Bhopal')
+  assert.equal(res.department, 'Public Health Engineering (PHE)')
+  assert.ok(res.rootCauseHi && res.preventiveActionHi)
+})
+
+test('analyzeGrievance matches FIR / Police complaints to Home & Police Department', () => {
+  const res = analyzeGrievance('FIR not registered at Ujjain thana for theft', true)
+  assert.equal(res.district, 'Ujjain')
+  assert.equal(res.department, 'Home & Police Department')
+})

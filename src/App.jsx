@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import Lenis from 'lenis'
 import {
   Activity,
@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import LiquidGlassButton, { LiquidGlassFilter } from './components/LiquidGlassButton'
 import MPInteractiveMap from './components/MPInteractiveMap'
-import ClusterTrendChart from './components/ClusterTrendChart'
+const ClusterTrendChart = lazy(() => import('./components/ClusterTrendChart'))
 import { INITIAL_CLUSTERS, MP_DISTRICTS } from './data/grievances'
 import { analyzeGrievance } from './utils/analyzer'
 
@@ -1163,7 +1163,9 @@ export default function App() {
                   )}
 
                   {trendClusterId === c.id && (
-                    <ClusterTrendChart cluster={c} lang={lang} />
+                    <Suspense fallback={<div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 10 }}>Loading chart...</div>}>
+                      <ClusterTrendChart cluster={c} lang={lang} />
+                    </Suspense>
                   )}
                 </div>
               </div>
