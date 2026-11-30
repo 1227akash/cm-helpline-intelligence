@@ -29,7 +29,7 @@ import { analyzeGrievance } from './utils/analyzer'
 const SAMPLE_INPUTS = [
   'कोलार रोड वार्ड 14 भोपाल में 4 दिन से ट्रांसफार्मर ओवरलोड होकर बार-बार ट्रिप हो रहा है। मेरा नंबर 9826012345 है।',
   'Water pipeline leak near Vijay Nagar Square Indore, very low pressure for 5 days.',
-  'पाटन जबलपुर में राशन दुकान पर अंगूठा मैच नहीं हो रहा, बुजुर्गों को राशन नहीं मिल रहा।',
+  'लश्कर वार्ड 22 ग्वालियर में नाली जाम होने से सड़क पर पानी भर रहा है।',
 ]
 
 const STATUS_HI = {
@@ -151,6 +151,29 @@ export default function App() {
       lenis.destroy()
     }
   }, [])
+
+  const liveDistricts = useMemo(() => {
+    return MP_DISTRICTS.map((d) => {
+      const distClusters = clusters.filter(
+        (c) => c.district.toLowerCase() === d.name.toLowerCase()
+      )
+      const initialClusters = INITIAL_CLUSTERS.filter(
+        (c) => c.district.toLowerCase() === d.name.toLowerCase()
+      )
+      const extraRepeats =
+        distClusters.reduce((sum, c) => sum + c.repeatCount, 0) -
+        initialClusters.reduce((sum, c) => sum + c.repeatCount, 0)
+      const updatedRate = Math.min(99, Math.max(1, d.repeatRate + extraRepeats))
+      const updatedRisk =
+        updatedRate > 35 ? 'critical' : updatedRate >= 20 ? 'high' : 'low'
+      return {
+        ...d,
+        clusters: distClusters.length || d.clusters,
+        repeatRate: updatedRate,
+        risk: updatedRisk,
+      }
+    })
+  }, [clusters])
 
   const filteredClusters = useMemo(() => {
     const byDistrict =
@@ -781,10 +804,12 @@ export default function App() {
                   <strong>{t.deptLabel}</strong> {analysis.department} ({analysis.district})
                 </div>
                 <div style={{ fontSize: 13, color: '#000000', marginBottom: 6 }}>
-                  <strong>{t.rootCauseLabel}</strong> {analysis.rootCause}
+                  <strong>{t.rootCauseLabel}</strong>{' '}
+                  {lang === 'hi' ? (analysis.rootCauseHi || analysis.rootCause) : analysis.rootCause}
                 </div>
                 <div style={{ fontSize: 13, color: '#000000' }}>
-                  <strong>{t.preventiveLabel}</strong> {analysis.preventiveAction}
+                  <strong>{t.preventiveLabel}</strong>{' '}
+                  {lang === 'hi' ? (analysis.preventiveActionHi || analysis.preventiveAction) : analysis.preventiveAction}
                 </div>
               </div>
             )}
@@ -808,7 +833,7 @@ export default function App() {
             </div>
 
             <div className="district-grid">
-              {MP_DISTRICTS.map((d) => (
+              {liveDistricts.map((d) => (
                 <div
                   key={d.name}
                   role="button"
@@ -840,7 +865,7 @@ export default function App() {
 
         {/* DEDICATED SEPARATE MP MAP INTELLIGENCE SECTION */}
         <MPInteractiveMap
-          districts={MP_DISTRICTS}
+          districts={liveDistricts}
           clusters={clusters}
           selectedDistrict={selectedDistrict}
           onSelectDistrict={setSelectedDistrict}
