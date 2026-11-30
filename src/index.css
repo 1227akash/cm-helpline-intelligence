@@ -92,6 +92,24 @@ h1, h2, h3, .font-display {
     var(--bg);
 }
 
+.ambient-bg::after {
+  content: "";
+  position: absolute;
+  width: min(92vw, 760px);
+  height: min(92vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(148, 163, 184, 0.22) 0%,
+    rgba(148, 163, 184, 0.1) 38%,
+    rgba(148, 163, 184, 0.03) 65%,
+    transparent 80%
+  );
+  filter: blur(36px);
+  pointer-events: none;
+  z-index: -1;
+}
+
 .mp-bg-logo {
   width: min(74vw, 520px);
   height: min(74vw, 520px);

@@ -119,7 +119,6 @@ export default function App() {
   const [clusters, setClusters] = useState(INITIAL_CLUSTERS)
   const [selectedDistrict, setSelectedDistrict] = useState('All')
   const [grievanceText, setGrievanceText] = useState('')
-  const [redactEnabled, setRedactEnabled] = useState(true)
   const [analysis, setAnalysis] = useState(null)
   const [lang, setLang] = useState('en')
   const [theme, setTheme] = useState('light')
@@ -221,7 +220,7 @@ export default function App() {
 
   const handleAnalyze = () => {
     if (!grievanceText.trim()) return
-    const res = analyzeGrievance(grievanceText, redactEnabled)
+    const res = analyzeGrievance(grievanceText, true)
     setAnalysis(res)
     if (res.district) {
       setSelectedDistrict(res.district)
@@ -399,18 +398,6 @@ export default function App() {
                 {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
               </span>
               <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`liquid-pill-toggle ${!redactEnabled ? 'is-slid' : ''}`}
-              aria-label="Toggle PII redaction"
-              onClick={() => setRedactEnabled((v) => !v)}
-            >
-              <span className="liquid-pill-knob">
-                <ShieldCheck size={15} />
-              </span>
-              <span>PII: {redactEnabled ? 'ON' : 'OFF'}</span>
             </button>
 
             <button
