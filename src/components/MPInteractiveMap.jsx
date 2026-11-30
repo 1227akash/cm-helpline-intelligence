@@ -33,6 +33,15 @@ export default function MPInteractiveMap({
   const dragStartRef = useRef(null)
   const didDragRef = useRef(false)
 
+  const clampPan = (x, y, zoom = zoomLevel) => {
+    const maxX = Math.max(110, 210 * zoom - 40)
+    const maxY = Math.max(85, 150 * zoom - 30)
+    return {
+      x: Math.min(Math.max(x, -maxX), maxX),
+      y: Math.min(Math.max(y, -maxY), maxY),
+    }
+  }
+
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 2.5))
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.75))
   const handleResetZoom = () => {
@@ -66,7 +75,7 @@ export default function MPInteractiveMap({
     if (Math.abs(nextX - panOffset.x) > 3 || Math.abs(nextY - panOffset.y) > 3) {
       didDragRef.current = true
     }
-    setPanOffset({ x: nextX, y: nextY })
+    setPanOffset(clampPan(nextX, nextY))
   }
 
   const handleMouseUp = () => {
@@ -104,10 +113,12 @@ export default function MPInteractiveMap({
       setZoomLevel(newZoom)
     } else if (e.touches.length === 1 && isDragging && dragStartRef.current) {
       didDragRef.current = true
-      setPanOffset({
-        x: e.touches[0].clientX - dragStartRef.current.x,
-        y: e.touches[0].clientY - dragStartRef.current.y,
-      })
+      setPanOffset(
+        clampPan(
+          e.touches[0].clientX - dragStartRef.current.x,
+          e.touches[0].clientY - dragStartRef.current.y
+        )
+      )
     }
   }
 
@@ -232,11 +243,11 @@ export default function MPInteractiveMap({
             {lang === 'hi' ? 'गंभीर (>35%)' : 'Critical'}
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#000000', display: 'inline-block' }}></span>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#475569', display: 'inline-block' }}></span>
             {lang === 'hi' ? 'मध्यम' : 'Moderate'}
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#0f172a', display: 'inline-block' }}></span>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#94a3b8', display: 'inline-block' }}></span>
             {lang === 'hi' ? 'नियंत्रित' : 'Controlled'}
           </span>
           <span style={{ marginLeft: 4, fontWeight: 600 }}>{Math.round(zoomLevel * 100)}%</span>
@@ -310,8 +321,8 @@ export default function MPInteractiveMap({
             const isHovered = hoveredDistrict === d.name
 
             // Glow color by severity
-            const glowColor = d.repeatRate > 35 ? '#ffffff' : d.repeatRate >= 20 ? '#e5e7eb' : '#f1f5f9'
-            const haloColor = d.repeatRate > 35 ? '#ef4444' : d.repeatRate >= 20 ? '#000000' : '#0f172a'
+            const glowColor = d.repeatRate > 35 ? '#ffffff' : d.repeatRate >= 20 ? '#e2e8f0' : '#f8fafc'
+            const haloColor = d.repeatRate > 35 ? '#ef4444' : d.repeatRate >= 20 ? '#475569' : '#94a3b8'
 
             return (
               <div

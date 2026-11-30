@@ -1010,7 +1010,7 @@ export default function App() {
                       {c.status === 'Verified' ? (
                         <CheckCircle2 size={15} color="#10b981" />
                       ) : (
-                        <AlertTriangle size={15} color="#000000" />
+                        <AlertTriangle size={15} color="currentColor" />
                       )}
                       <span>{lang === 'hi' ? STATUS_HI[c.status] : c.status}</span>
                     </LiquidGlassButton>
