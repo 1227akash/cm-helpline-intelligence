@@ -180,7 +180,9 @@ export default function App() {
     const byDistrict =
       selectedDistrict === 'All'
         ? clusters
-        : clusters.filter((c) => c.district === selectedDistrict)
+        : clusters.filter(
+            (c) => c.district.toLowerCase() === selectedDistrict.toLowerCase()
+          )
     const q = searchQuery.trim().toLowerCase()
     if (!q) return byDistrict
     return byDistrict.filter(
@@ -885,6 +887,7 @@ export default function App() {
                 {lang === 'hi'
                   ? 'निवारक कार्रवाई का प्रभाव (पहले बनाम बाद में)'
                   : 'Preventive Impact: Repeat Complaints (Before vs After)'}
+                {selectedDistrict !== 'All' ? ` — ${selectedDistrict}` : ''}
               </span>
             </div>
           </div>
