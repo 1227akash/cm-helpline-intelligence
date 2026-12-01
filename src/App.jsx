@@ -901,11 +901,11 @@ export default function App() {
                 background:
                   tone === 'purple'
                     ? 'linear-gradient(90deg, #a78bfa 0%, rgba(167, 139, 250, 0.72) 60%, rgba(196, 181, 253, 0.35) 92%, rgba(255, 255, 255, 0.9) 100%)'
-                    : 'linear-gradient(90deg, #475569 0%, rgba(100, 116, 139, 0.85) 60%, rgba(148, 163, 184, 0.4) 92%, rgba(255, 255, 255, 0.9) 100%)',
+                    : 'linear-gradient(90deg, #6d28d9 0%, rgba(124, 58, 237, 0.85) 60%, rgba(139, 92, 246, 0.4) 92%, rgba(255, 255, 255, 0.9) 100%)',
                 boxShadow:
                   tone === 'purple'
                     ? 'inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(109, 40, 217, 0.35), 0 0 8px rgba(167, 139, 250, 0.4)'
-                    : 'inset 0 2px 3px rgba(255, 255, 255, 0.3), inset 0 -2px 4px rgba(15, 23, 42, 0.45), 0 0 10px rgba(100, 116, 139, 0.4)',
+                    : 'inset 0 2px 3px rgba(255, 255, 255, 0.3), inset 0 -2px 4px rgba(76, 29, 149, 0.45), 0 0 10px rgba(109, 40, 217, 0.4)',
                 transition: 'width 0.4s ease',
               })
               return (
