@@ -899,12 +899,12 @@ export default function App() {
                 height: '100%',
                 borderRadius: 999,
                 background:
-                  tone === 'gray'
-                    ? 'linear-gradient(90deg, #94a3b8 0%, rgba(148, 163, 184, 0.72) 60%, rgba(203, 213, 225, 0.35) 92%, rgba(255, 255, 255, 0.9) 100%)'
+                  tone === 'purple'
+                    ? 'linear-gradient(90deg, #a78bfa 0%, rgba(167, 139, 250, 0.72) 60%, rgba(196, 181, 253, 0.35) 92%, rgba(255, 255, 255, 0.9) 100%)'
                     : 'linear-gradient(90deg, #475569 0%, rgba(100, 116, 139, 0.85) 60%, rgba(148, 163, 184, 0.4) 92%, rgba(255, 255, 255, 0.9) 100%)',
                 boxShadow:
-                  tone === 'gray'
-                    ? 'inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(51, 65, 85, 0.35), 0 0 8px rgba(148, 163, 184, 0.35)'
+                  tone === 'purple'
+                    ? 'inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(109, 40, 217, 0.35), 0 0 8px rgba(167, 139, 250, 0.4)'
                     : 'inset 0 2px 3px rgba(255, 255, 255, 0.3), inset 0 -2px 4px rgba(15, 23, 42, 0.45), 0 0 10px rgba(100, 116, 139, 0.4)',
                 transition: 'width 0.4s ease',
               })
@@ -925,9 +925,9 @@ export default function App() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
                     <span style={{ width: 46, color: 'var(--muted)' }}>{lang === 'hi' ? 'बाद में' : 'After'}</span>
                     <div style={{ flex: 1, maxWidth: 160, height: 12, background: 'rgba(148, 163, 184, 0.16)', borderRadius: 999, overflow: 'hidden', padding: 1 }}>
-                      <div style={barStyle((after / maxVal) * 100, 'gray')} />
+                      <div style={barStyle((after / maxVal) * 100, 'purple')} />
                     </div>
-                    <strong style={{ color: 'var(--muted)' }}>{after}</strong>
+                    <strong style={{ color: 'var(--accent)' }}>{after}</strong>
                   </div>
                 </div>
               )
